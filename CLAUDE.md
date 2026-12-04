@@ -58,9 +58,7 @@ Rol "Capturista": se crea a mano en el panel (ver README.md).
 
 ## Pendientes conocidos
 
-- [ ] Hay código de la app sin commit (varios archivos de `lib/`, `screens/`, `web/`); revisar `git status`
 - [ ] No existe la ruta `/api/metricas/registrar` que usa la app; el error se ignora
-- [ ] Falta el permiso INTERNET en `android/app/src/main/AndroidManifest.xml` (solo en debug/profile)
 - [ ] La API no filtra por `consentimientoEstado`; los campos de consentimiento no son privados
 - [ ] `autorizadoParroquia` solo se filtra en la app, no en el servidor
 - [ ] `test/widget_test.dart` es la plantilla y referencia `MyApp` (la clase es `MiApp`)
