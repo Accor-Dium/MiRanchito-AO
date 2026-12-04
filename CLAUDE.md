@@ -1,0 +1,75 @@
+# CLAUDE.md — MiRanchito-AO
+
+App municipal de Álvaro Obregón: directorio de negocios, noticias y eventos, y avisos parroquiales.
+Etapa temprana (MVP). Datos de este archivo revisados el 2026-12-03.
+
+## Arquitectura
+
+    App Flutter (app/) --HTTP/JSON--> Strapi 5 (backend/) --> SQLite (backend/.tmp/data.db)
+      + mapa con OpenStreetMap; enlaces a teléfono, WhatsApp y Google Maps
+
+## Comandos
+
+- Backend: `cd backend && npm run develop` (puerto 1337). Otros: `npm run build`, `npm run start`.
+- App en emulador Android: `cd app && flutter run` (usa `http://10.0.2.2:1337`).
+- App en teléfono real: `flutter run --dart-define=API_BASE=http://IP-DE-TU-PC:1337`
+- Análisis y pruebas: `flutter analyze`, `flutter test`
+- Tipos del backend: `cd backend && npx tsc --noEmit`
+
+## App Flutter
+
+- Dart `>=3.13.3 <4.0.0`, Flutter `>=3.44.0` (stable), versión `1.0.0+1`
+- Paquetes (instalados): http 1.6.0, url_launcher 6.3.3, flutter_map 8.3.2, latlong2 0.10.1,
+  google_fonts 8.2.1 (fija), cupertino_icons 1.0.9, flutter_lints 6.0.0
+- Android: Gradle 9.3.1, AGP 9.1.0, Kotlin 2.4.0, Java 17. SDKs heredados de Flutter. Existe también `web/`.
+- Estado con `setState` + `FutureBuilder` (sin Provider/Riverpod/Bloc)
+
+Archivos en `app/lib/`:
+- `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa "Próximamente")
+- `config.dart`: `API_BASE` y `urlAbsoluta`
+- `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
+- `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)
+- `acciones.dart`: llamar, WhatsApp (prefijo 52 a números de 10 dígitos), cómo llegar
+- `theme.dart` (AppColors, Nunito), `widgets.dart` (componentes compartidos)
+- `screens/`: `directorio.dart`, `ficha.dart`, `publicaciones.dart` (noticias y avisos)
+
+## Backend Strapi
+
+- Node `>=22.0.0 <=26.x.x`, TypeScript 5.9.3
+- @strapi/strapi, database, plugin-users-permissions y plugin-cloud 5.64.0; better-sqlite3 12.11.1
+- react y react-dom 18.3.1, react-router-dom 6.30.6, styled-components 6.7.0
+- @types/node 22.20.7, @types/react 18.3.32, @types/react-dom 18.3.7
+- Internas de Strapi: koa 2.16.4, knex 3.3.0, vite 6.4.5
+- `config/database.ts` admite sqlite (por defecto), mysql y postgres
+- REST: límite por defecto 25, máximo 100, `strictParams` activo
+
+Tipos de contenido (`backend/src/api/`):
+- `categoria`: jerárquica (padre/hijas), icono, orden. Sin borrador.
+- `negocio`: contacto, ubicación, logo, fotos, enlace, consentimiento (estado, fecha, folio). Con borrador.
+- `noticia`: tipo oficial/tercero, datos de evento, fechaCaducidad. Con borrador.
+- `aviso-parroquial`: tipo horario/boda/defuncion/comunicado, fechaCaducidad, autorizadoParroquia. Con borrador.
+- `metrica-diaria`: fecha, entidad, entidadId, tipo, conteo. Sin borrador.
+
+Controladores, rutas y servicios son los genéricos de Strapi. `src/index.ts` abre lectura pública
+(find/findOne) de negocio, categoria, noticia y aviso-parroquial, y carga 15 categorías principales
+con 56 subcategorías si no hay ninguna.
+
+Rol "Capturista": se crea a mano en el panel (ver README.md).
+
+## Pendientes conocidos
+
+- [ ] Hay código de la app sin commit (varios archivos de `lib/`, `screens/`, `web/`); revisar `git status`
+- [ ] No existe la ruta `/api/metricas/registrar` que usa la app; el error se ignora
+- [ ] Falta el permiso INTERNET en `android/app/src/main/AndroidManifest.xml` (solo en debug/profile)
+- [ ] La API no filtra por `consentimientoEstado`; los campos de consentimiento no son privados
+- [ ] `autorizadoParroquia` solo se filtra en la app, no en el servidor
+- [ ] `test/widget_test.dart` es la plantilla y referencia `MyApp` (la clase es `MiApp`)
+- [ ] Valores de plantilla: `com.example.app`, nombre `app`, firma release con llaves debug, README de Flutter
+- [ ] Sin paginación (máx. 100 negocios y categorías, 50 noticias y avisos)
+- [ ] README.md dice 14 categorías; el código carga 15
+- [ ] Producción: HTTPS y base de datos como PostgreSQL
+
+## Reglas de seguridad
+
+- Nunca subir `.env`, tokens ni documentos de consentimiento.
+- El consentimiento se guarda como folio de referencia; el archivo vive fuera del repo.
