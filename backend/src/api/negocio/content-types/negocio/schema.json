@@ -18,6 +18,10 @@
     "descripcion": {
       "type": "text"
     },
+    "clasificacion": {
+      "type": "customField",
+      "customField": "global::categoria"
+    },
     "categoriaPrincipal": {
       "type": "relation",
       "relation": "manyToOne",

@@ -614,6 +614,8 @@ export interface ApiNegocioNegocio extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::categoria.categoria'
     >;
+    clasificacion: Schema.Attribute.JSON &
+      Schema.Attribute.CustomField<'global::categoria'>;
     consentimientoEstado: Schema.Attribute.Enumeration<
       ['pendiente', 'otorgado', 'revocado']
     > &
