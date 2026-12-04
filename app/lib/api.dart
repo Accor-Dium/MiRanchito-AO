@@ -16,7 +16,7 @@ class Api {
           .toList();
 
   static Future<List<Negocio>> negocios() async => (await _lista(
-          '/api/negocios?populate[categoriaPrincipal]=true&populate[categoriaSecundaria]=true&populate[logo]=true&pagination[pageSize]=100&sort=nombre'))
+          '/api/negocios?populate[categoriaPrincipal]=true&populate[categoriaSecundaria]=true&populate[logo]=true&populate[fotos]=true&pagination[pageSize]=100&sort=nombre'))
       .map((e) => Negocio.fromJson(e as Map<String, dynamic>))
       .toList();
 

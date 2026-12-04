@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const crema = Color(0xFFF5EACB);
-  static const fondo = Color(0xFFFBF7F0);
+  static const blanco = Color(0xFFFFFFFF);
+  static const fondo = Color(0xFFF7F7F7);
   static const terracota = Color(0xFFA8432F);
-  static const tinta = Color(0xFF2B211C);
-  static const gris = Color(0xFF6F625A);
-  static const borde = Color(0xFFE4D8BC);
-  static const chipOn = Color(0xFFF3DDA6);
+  static const tinta = Color(0xFF222222);
+  static const gris = Color(0xFF6B6B6B);
+  static const borde = Color(0xFFE8E8E8);
+  static const grisClaro = Color(0xFFEEEEEE);
   static const verdeFondo = Color(0xFFDCEBDD);
   static const verde = Color(0xFF1F4D2B);
-  static const tag = Color(0xFFF4D9D2);
+  static const tag = Color(0xFFFBEAE6);
+
+  /// Fondo de los encabezados: blanco con una línea inferior.
+  static const encabezado = BoxDecoration(color: blanco, border: Border(bottom: BorderSide(color: borde)));
 }
 
 ThemeData buildTheme() {
@@ -25,7 +28,7 @@ ThemeData buildTheme() {
     textTheme: GoogleFonts.nunitoTextTheme(base.textTheme).apply(
       bodyColor: AppColors.tinta,
       displayColor: AppColors.tinta,
-      fontFamilyFallback: [if (emoji != null) emoji],
+      fontFamilyFallback: [?emoji],
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -42,9 +45,10 @@ ThemeData buildTheme() {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.blanco, surfaceTintColor: Colors.transparent),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: AppColors.chipOn,
+      indicatorColor: AppColors.tag,
     ),
   );
 }

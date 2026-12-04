@@ -30,7 +30,9 @@ Archivos en `app/lib/`:
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)
 - `acciones.dart`: llamar, WhatsApp (prefijo 52 a números de 10 dígitos), cómo llegar
-- `theme.dart` (AppColors, Nunito), `widgets.dart` (componentes compartidos)
+- `theme.dart` (paleta blanco y terracota en AppColors, Nunito), `widgets.dart` (componentes compartidos;
+  la tarjeta del directorio usa imagen de 96 px y etiquetas de categoría y subcategoría)
+- La ficha muestra imagen a la izquierda y datos a la derecha (primera foto, si no el logo)
 - `screens/`: `directorio.dart`, `ficha.dart`, `publicaciones.dart` (noticias y avisos)
 
 ## Backend Strapi
@@ -54,6 +56,10 @@ Controladores, rutas y servicios son los genéricos de Strapi. `src/index.ts` ab
 (find/findOne) de negocio, categoria, noticia y aviso-parroquial, y carga 15 categorías principales
 con 56 subcategorías si no hay ninguna.
 
+Selector de categorías: el campo `clasificacion` (custom field `global::categoria`,
+`src/admin/CategoriaSelect.tsx`) ocupa en el formulario el lugar de categoriaPrincipal (padre) y
+categoriaSecundaria (subcategoría). `src/clasificacion.ts` valida y copia la selección a esas relaciones.
+
 Rol "Capturista": se crea a mano en el panel (ver README.md).
 
 ## Pendientes conocidos
@@ -61,7 +67,6 @@ Rol "Capturista": se crea a mano en el panel (ver README.md).
 - [ ] No existe la ruta `/api/metricas/registrar` que usa la app; el error se ignora
 - [ ] La API no filtra por `consentimientoEstado`; los campos de consentimiento no son privados
 - [ ] `autorizadoParroquia` solo se filtra en la app, no en el servidor
-- [ ] `test/widget_test.dart` es la plantilla y referencia `MyApp` (la clase es `MiApp`)
 - [ ] Valores de plantilla: `com.example.app`, nombre `app`, firma release con llaves debug, README de Flutter
 - [ ] Sin paginación (máx. 100 negocios y categorías, 50 noticias y avisos)
 - [ ] README.md dice 14 categorías; el código carga 15

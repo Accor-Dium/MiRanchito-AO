@@ -31,7 +31,7 @@ class _Tarjeta extends StatelessWidget {
   Widget _foto(double alto) => ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: Image.network(imagen!,
-            width: double.infinity, height: alto, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            width: double.infinity, height: alto, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
       );
 
   @override
@@ -109,7 +109,7 @@ class _ListaState<T> extends State<_Lista<T>> {
   Widget build(BuildContext context) => Column(children: [
         Container(
           width: double.infinity,
-          color: AppColors.crema,
+          decoration: AppColors.encabezado,
           padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 12, 0, 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
@@ -131,10 +131,12 @@ class _ListaState<T> extends State<_Lista<T>> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(widget.filtros[i].etiqueta, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        label: Text(widget.filtros[i].etiqueta,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 13, color: _sel == i ? AppColors.blanco : AppColors.tinta)),
                         selected: _sel == i,
                         onSelected: (_) => setState(() => _sel = i),
-                        selectedColor: AppColors.chipOn,
+                        selectedColor: AppColors.terracota,
                         backgroundColor: Colors.white,
                         side: const BorderSide(color: AppColors.borde),
                         showCheckmark: false,
@@ -175,7 +177,7 @@ class _ListaState<T> extends State<_Lista<T>> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.all(16),
                         itemCount: lista.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => widget.tarjeta(lista[i]),
                       ),
               );
@@ -214,9 +216,9 @@ class AvisosScreen extends StatelessWidget {
   const AvisosScreen({super.key});
 
   Widget _etiqueta(String tipo) => switch (tipo) {
-        'horario' => const Etiqueta('⛪ Horario de misa', fondo: Color(0xFFF6E7B8)),
+        'horario' => const Etiqueta('⛪ Horario de misa', fondo: AppColors.grisClaro),
         'boda' => const Etiqueta('💍 Boda'),
-        'defuncion' => const Etiqueta('🕯️ Defunción', fondo: Color(0xFFE4E0DA)),
+        'defuncion' => const Etiqueta('🕯️ Defunción', fondo: AppColors.grisClaro),
         _ => const Etiqueta('📢 Comunicado', fondo: Color(0xFFDCE8F5)),
       };
 

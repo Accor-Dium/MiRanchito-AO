@@ -25,7 +25,7 @@ class Categoria {
 class Negocio {
   final String id;
   final String nombre;
-  final String? descripcion, telefono, whatsapp, direccion, horario, logoUrl;
+  final String? descripcion, telefono, whatsapp, direccion, horario, logoUrl, fotoUrl;
   final double? latitud, longitud;
   final bool servicioDomicilio;
   final Categoria? principal, secundaria;
@@ -39,6 +39,7 @@ class Negocio {
     this.direccion,
     this.horario,
     this.logoUrl,
+    this.fotoUrl,
     this.latitud,
     this.longitud,
     this.servicioDomicilio = false,
@@ -50,6 +51,7 @@ class Negocio {
     Categoria? cat(dynamic x) => x == null ? null : Categoria.fromJson(x as Map<String, dynamic>);
     final logo = j['logo'] as Map?;
     final chico = ((logo?['formats'] as Map?)?['small'] as Map?)?['url'] as String?;
+    final fotos = j['fotos'] as List?;
     return Negocio(
       id: j['documentId'] as String,
       nombre: j['nombre'] as String,
@@ -59,6 +61,7 @@ class Negocio {
       direccion: j['direccion'] as String?,
       horario: j['horario'] as String?,
       logoUrl: urlAbsoluta(chico ?? logo?['url'] as String?),
+      fotoUrl: fotos == null || fotos.isEmpty ? null : _imagen(fotos.first),
       latitud: _num(j['latitud']),
       longitud: _num(j['longitud']),
       servicioDomicilio: j['servicioDomicilio'] == true,

@@ -22,25 +22,31 @@ class Etiqueta extends StatelessWidget {
       );
 }
 
-class Logo extends StatelessWidget {
-  final String? url;
-  const Logo(this.url, {super.key});
+/// Imagen de la tarjeta: primera foto; si no hay, el logo completo; si no, un icono.
+class ImagenNegocio extends StatelessWidget {
+  final Negocio n;
+  const ImagenNegocio(this.n, {super.key});
 
-  Widget _vacio() => Container(
-        width: 48,
-        height: 48,
-        alignment: Alignment.center,
-        color: const Color(0xFFEADFC8),
-        child: const Text('🏪', style: TextStyle(fontSize: 22)),
-      );
+  static const double lado = 96;
+
+  Widget _vacio() => const Center(child: Text('🏪', style: TextStyle(fontSize: 40)));
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+  Widget build(BuildContext context) {
+    final url = n.fotoUrl ?? n.logoUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: lado,
+        height: lado,
+        color: AppColors.tag,
         child: url == null
             ? _vacio()
-            : Image.network(url!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _vacio()),
-      );
+            : Image.network(url,
+                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain, errorBuilder: (_, _, _) => _vacio()),
+      ),
+    );
+  }
 }
 
 class BotonesContacto extends StatelessWidget {
@@ -77,7 +83,7 @@ class NegocioCard extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Logo(n.logoUrl),
+            ImagenNegocio(n),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -85,6 +91,7 @@ class NegocioCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   Etiqueta(n.principal?.nombre ?? 'Sin categoría'),
+                  if (n.secundaria != null) Etiqueta(n.secundaria!.nombre, fondo: AppColors.grisClaro),
                   if (n.servicioDomicilio) const Etiqueta('🛵 A domicilio', verde: true),
                 ]),
                 if (detalle.isNotEmpty) ...[

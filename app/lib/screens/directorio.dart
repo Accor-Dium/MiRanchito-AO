@@ -63,10 +63,11 @@ class _DirectorioState extends State<DirectorioScreen> {
       );
 
   Widget _chip(String texto, bool activo, VoidCallback alTocar) => ChoiceChip(
-        label: Text(texto, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+        label: Text(texto,
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: activo ? AppColors.blanco : AppColors.tinta)),
         selected: activo,
         onSelected: (_) => alTocar(),
-        selectedColor: AppColors.chipOn,
+        selectedColor: AppColors.terracota,
         backgroundColor: Colors.white,
         side: const BorderSide(color: AppColors.borde),
         showCheckmark: false,
@@ -74,7 +75,7 @@ class _DirectorioState extends State<DirectorioScreen> {
       );
 
   Widget _encabezado() => Container(
-        color: AppColors.crema,
+        decoration: AppColors.encabezado,
         padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('ÁLVARO OBREGÓN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
@@ -86,7 +87,7 @@ class _DirectorioState extends State<DirectorioScreen> {
             decoration: InputDecoration(
               hintText: '🔍 Buscar negocio o categoría',
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.fondo,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -132,7 +133,7 @@ class _DirectorioState extends State<DirectorioScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 itemCount: lista.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (_, i) => NegocioCard(lista[i]),
               )),
       ),

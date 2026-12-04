@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/main.dart';
+import 'package:app/models.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  final base = <String, dynamic>{'documentId': 'abc', 'nombre': 'Negocio de prueba'};
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('Negocio sin datos opcionales', () {
+    final n = Negocio.fromJson(base);
+    expect(n.nombre, 'Negocio de prueba');
+    expect(n.fotoUrl, isNull);
+    expect(n.logoUrl, isNull);
+    expect(n.servicioDomicilio, isFalse);
+    expect(n.tieneUbicacion, isFalse);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Negocio toma la primera foto en tamaño medio', () {
+    final n = Negocio.fromJson({
+      ...base,
+      'fotos': [
+        {
+          'url': 'https://ejemplo.test/grande.jpg',
+          'formats': {
+            'medium': {'url': 'https://ejemplo.test/media.jpg'},
+          },
+        },
+        {'url': 'https://ejemplo.test/segunda.jpg'},
+      ],
+    });
+    expect(n.fotoUrl, 'https://ejemplo.test/media.jpg');
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Negocio con coordenadas', () {
+    final n = Negocio.fromJson({...base, 'latitud': 19.8, 'longitud': '-101.0'});
+    expect(n.tieneUbicacion, isTrue);
+    expect(n.longitud, -101.0);
   });
 }

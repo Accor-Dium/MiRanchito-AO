@@ -28,7 +28,7 @@ class _FichaState extends State<FichaScreen> {
       body: Column(children: [
         Container(
           width: double.infinity,
-          color: AppColors.crema,
+          decoration: AppColors.encabezado,
           padding: EdgeInsets.fromLTRB(8, MediaQuery.of(context).padding.top + 4, 16, 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextButton(
@@ -51,22 +51,11 @@ class _FichaState extends State<FichaScreen> {
         ),
         Expanded(
           child: ListView(padding: const EdgeInsets.all(16), children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: AppColors.borde),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if ((n.descripcion ?? '').isNotEmpty)
-                  Text(n.descripcion!, style: const TextStyle(color: AppColors.gris)),
-                if ((n.direccion ?? '').isNotEmpty) ...[const SizedBox(height: 8), Text('📍 ${n.direccion}')],
-                if ((n.horario ?? '').isNotEmpty) ...[const SizedBox(height: 8), Text('🕒 ${n.horario}')],
-                const SizedBox(height: 8),
-                Text('🛵 Servicio a domicilio: ${n.servicioDomicilio ? 'Sí' : 'No'}'),
-              ]),
-            ),
+            _Resumen(n),
+            if ((n.descripcion ?? '').isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(n.descripcion!, style: const TextStyle(color: AppColors.gris)),
+            ],
             if (n.tieneUbicacion) ...[
               const SizedBox(height: 12),
               ClipRRect(
@@ -100,7 +89,11 @@ class _FichaState extends State<FichaScreen> {
               const SizedBox(height: 8),
               FilledButton.tonal(
                 onPressed: () => comoLlegar(n),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.tag,
+                  foregroundColor: AppColors.terracota,
+                  minimumSize: const Size.fromHeight(44),
+                ),
                 child: const Text('🧭 Cómo llegar'),
               ),
             ],
@@ -109,4 +102,68 @@ class _FichaState extends State<FichaScreen> {
       ]),
     );
   }
+}
+
+/// Imagen del negocio a la izquierda y datos clave a la derecha.
+class _Resumen extends StatelessWidget {
+  final Negocio n;
+  const _Resumen(this.n);
+
+  Widget _sinImagen() => const Center(child: Text('🏪', style: TextStyle(fontSize: 48)));
+
+  // Primera foto; si no hay, el logo (completo, sin recortar); si no, un icono.
+  Widget _imagen() {
+    final url = n.fotoUrl ?? n.logoUrl;
+    if (url == null) return _sinImagen();
+    return Image.network(
+      url,
+      fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
+      errorBuilder: (_, _, _) => _sinImagen(),
+    );
+  }
+
+  Widget _dato(String icono, String texto) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(icono),
+          const SizedBox(width: 6),
+          Expanded(child: Text(texto, style: const TextStyle(fontSize: 13))),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(color: AppColors.borde),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: Stack(children: [
+                Positioned.fill(child: ColoredBox(color: AppColors.tag, child: _imagen())),
+              ]),
+            ),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 190),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if ((n.direccion ?? '').isNotEmpty) _dato('📍', n.direccion!),
+                    if ((n.horario ?? '').isNotEmpty) _dato('🕒', n.horario!),
+                    if ((n.telefono ?? '').isNotEmpty) _dato('📞', n.telefono!),
+                    _dato('🛵', 'A domicilio: ${n.servicioDomicilio ? 'Sí' : 'No'}'),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      );
 }
