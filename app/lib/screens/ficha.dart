@@ -146,7 +146,7 @@ class _Resumen extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: Stack(children: [
-                Positioned.fill(child: ColoredBox(color: AppColors.tag, child: _imagen())),
+                Positioned.fill(child: _imagen()),
               ]),
             ),
             Expanded(

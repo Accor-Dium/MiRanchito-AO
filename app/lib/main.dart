@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'screens/carga.dart';
 import 'screens/directorio.dart';
 import 'screens/publicaciones.dart';
 import 'theme.dart';
@@ -13,7 +14,7 @@ class MiApp extends StatelessWidget {
         title: 'App municipal',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: const Shell(),
+        home: const PantallaDeCarga(child: Shell()),
       );
 }
 

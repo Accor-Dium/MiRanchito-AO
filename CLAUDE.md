@@ -30,7 +30,8 @@ Archivos en `app/lib/`:
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)
 - `acciones.dart`: llamar, WhatsApp (prefijo 52 a números de 10 dígitos), cómo llegar
-- `theme.dart` (paleta blanco y terracota en AppColors, Nunito), `widgets.dart` (componentes compartidos;
+- `theme.dart` (paleta blanco y terracota en AppColors, Nunito; sin Noto Color Emoji
+  porque congelaba la carga en Chrome), `widgets.dart` (componentes compartidos;
   la tarjeta del directorio usa imagen de 96 px y etiquetas de categoría y subcategoría)
 - La ficha muestra imagen a la izquierda y datos a la derecha (primera foto, si no el logo)
 - `screens/`: `directorio.dart`, `ficha.dart`, `publicaciones.dart` (noticias y avisos)
@@ -55,6 +56,11 @@ Tipos de contenido (`backend/src/api/`):
 Controladores, rutas y servicios son los genéricos de Strapi. `src/index.ts` abre lectura pública
 (find/findOne) de negocio, categoria, noticia y aviso-parroquial, y carga 15 categorías principales
 con 56 subcategorías si no hay ninguna.
+
+- `screens/carga.dart`: pantalla de carga de 3 s; muestra `app/assets/logo.png` si existe
+- `screens/muro.dart`: muro de noticias y eventos (imagen completa con zoom, Ver más, Compartir por
+  WhatsApp y Agendar en Google Calendar); `screens/fechas.dart`: formato de fechas
+- Los avisos parroquiales conservan el diseño de tarjeta con panel inferior
 
 Selector de categorías: el campo `clasificacion` (custom field `global::categoria`,
 `src/admin/CategoriaSelect.tsx`) ocupa en el formulario el lugar de categoriaPrincipal (padre) y

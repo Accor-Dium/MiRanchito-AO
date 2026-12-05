@@ -39,7 +39,7 @@ class ImagenNegocio extends StatelessWidget {
       child: Container(
         width: lado,
         height: lado,
-        color: AppColors.tag,
+        color: AppColors.blanco,
         child: url == null
             ? _vacio()
             : Image.network(url,

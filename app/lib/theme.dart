@@ -23,12 +23,10 @@ ThemeData buildTheme() {
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.terracota, surface: AppColors.fondo),
     scaffoldBackgroundColor: AppColors.fondo,
   );
-  final emoji = GoogleFonts.notoColorEmoji().fontFamily;
   return base.copyWith(
     textTheme: GoogleFonts.nunitoTextTheme(base.textTheme).apply(
       bodyColor: AppColors.tinta,
       displayColor: AppColors.tinta,
-      fontFamilyFallback: [?emoji],
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

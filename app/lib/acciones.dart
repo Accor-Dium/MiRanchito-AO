@@ -29,3 +29,24 @@ Future<void> comoLlegar(Negocio n) async {
   Api.metrica('negocio', n.id, 'mapa');
   await _abrir(Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${n.latitud},${n.longitud}'));
 }
+
+/// Comparte la publicación por WhatsApp; la persona elige el chat.
+Future<void> compartir(Noticia n) {
+  final texto = [n.titulo, n.resumen, n.lugar].where((p) => p != null && p.isNotEmpty).join('\n');
+  return _abrir(Uri.https('wa.me', '/', {'text': texto}));
+}
+
+/// Abre Google Calendar con el evento prellenado. Sin fecha de fin se asume una hora.
+Future<void> agendar(Noticia n) async {
+  final inicio = n.inicio;
+  if (inicio == null) return;
+  final fin = (n.fin != null && n.fin!.isAfter(inicio)) ? n.fin! : inicio.add(const Duration(hours: 1));
+  String f(DateTime d) => '${d.toUtc().toIso8601String().replaceAll(RegExp(r'[-:]'), '').split('.').first}Z';
+  await _abrir(Uri.https('calendar.google.com', '/calendar/render', {
+    'action': 'TEMPLATE',
+    'text': n.titulo,
+    'dates': '${f(inicio)}/${f(fin)}',
+    'location': n.lugar ?? '',
+    'details': n.resumen ?? '',
+  }));
+}

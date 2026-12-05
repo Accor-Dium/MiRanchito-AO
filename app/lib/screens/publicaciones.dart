@@ -3,16 +3,8 @@ import '../api.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
-
-const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-String _fecha(DateTime? d) {
-  if (d == null) return '';
-  final l = d.toLocal();
-  return '${l.day} ${_meses[l.month - 1]} ${l.year}';
-}
-
-String _unir(List<String?> partes) => partes.where((p) => p != null && p.isNotEmpty).join(' · ');
+import 'fechas.dart';
+import 'muro.dart';
 
 class _Filtro<T> {
   final String etiqueta;
@@ -82,7 +74,13 @@ class _Lista<T> extends StatefulWidget {
   final Future<List<T>> Function() cargar;
   final List<_Filtro<T>> filtros;
   final Widget Function(T) tarjeta;
-  const _Lista({required this.titulo, required this.cargar, required this.filtros, required this.tarjeta});
+  final EdgeInsets margen;
+  const _Lista(
+      {required this.titulo,
+      required this.cargar,
+      required this.filtros,
+      required this.tarjeta,
+      this.margen = const EdgeInsets.all(16)});
 
   @override
   State<_Lista<T>> createState() => _ListaState<T>();
@@ -175,7 +173,7 @@ class _ListaState<T> extends State<_Lista<T>> {
                       ])
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16),
+                        padding: widget.margen,
                         itemCount: lista.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => widget.tarjeta(lista[i]),
@@ -198,17 +196,8 @@ class NoticiasScreen extends StatelessWidget {
           _Filtro<Noticia>('🏛️ Oficial', (n) => n.tipo == 'oficial'),
           _Filtro<Noticia>('🎉 Eventos de terceros', (n) => n.tipo != 'oficial'),
         ],
-        tarjeta: (n) => _Tarjeta(
-          etiqueta: n.tipo == 'oficial'
-              ? const Etiqueta('🏛️ Oficial', fondo: Color(0xFFDCE8F5))
-              : const Etiqueta('🎉 Evento'),
-          titulo: n.titulo,
-          detalle: n.tipo == 'oficial'
-              ? _unir([_fecha(n.publicadaEn), 'Ayuntamiento'])
-              : _unir([_fecha(n.inicio ?? n.publicadaEn), n.lugar, n.organizador]),
-          imagen: n.imagenUrl,
-          contenido: (n.contenido ?? '').isNotEmpty ? n.contenido : n.resumen,
-        ),
+        margen: const EdgeInsets.symmetric(vertical: 8),
+        tarjeta: (n) => PublicacionMuro(n, key: ValueKey(n.id)),
       );
 }
 
@@ -236,7 +225,7 @@ class AvisosScreen extends StatelessWidget {
         tarjeta: (a) => _Tarjeta(
           etiqueta: _etiqueta(a.tipo),
           titulo: a.titulo,
-          detalle: _unir([_fecha(a.fecha ?? a.publicadoEn), a.lugar]),
+          detalle: unir([fecha(a.fecha ?? a.publicadoEn), a.lugar]),
           imagen: a.imagenUrl,
           contenido: a.contenido,
         ),

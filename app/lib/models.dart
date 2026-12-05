@@ -83,8 +83,8 @@ String? _imagen(dynamic img) {
 
 class Noticia {
   final String id, titulo, tipo;
-  final String? resumen, contenido, imagenUrl, organizador, lugar;
-  final DateTime? publicadaEn, inicio;
+  final String? resumen, contenido, imagenUrl, imagenOriginalUrl, organizador, lugar;
+  final DateTime? publicadaEn, inicio, fin;
 
   const Noticia({
     required this.id,
@@ -93,10 +93,12 @@ class Noticia {
     this.resumen,
     this.contenido,
     this.imagenUrl,
+    this.imagenOriginalUrl,
     this.organizador,
     this.lugar,
     this.publicadaEn,
     this.inicio,
+    this.fin,
   });
 
   factory Noticia.fromJson(Map<String, dynamic> j) => Noticia(
@@ -106,10 +108,12 @@ class Noticia {
         resumen: j['resumen'] as String?,
         contenido: j['contenido'] as String?,
         imagenUrl: _imagen(j['imagen']),
+        imagenOriginalUrl: urlAbsoluta((j['imagen'] as Map?)?['url'] as String?),
         organizador: j['organizador'] as String?,
         lugar: j['lugar'] as String?,
         publicadaEn: _fechaDe(j['publishedAt']),
         inicio: _fechaDe(j['fechaEventoInicio']),
+        fin: _fechaDe(j['fechaEventoFin']),
       );
 }
 
