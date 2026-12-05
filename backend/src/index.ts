@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { copiarCategoriasExistentes, registrarClasificacion, ubicarSelector } from './clasificacion';
 
 const CATEGORIAS: [string, string, string[]][] = [
   [
@@ -177,9 +178,13 @@ async function cargarCategorias(strapi: Core.Strapi) {
 }
 
 export default {
-  register() {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    registrarClasificacion(strapi);
+  },
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
     await permitirLecturaPublica(strapi);
     await cargarCategorias(strapi);
+    await copiarCategoriasExistentes(strapi);
+    await ubicarSelector(strapi);
   },
 };
