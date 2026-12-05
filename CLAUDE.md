@@ -58,9 +58,11 @@ Controladores, rutas y servicios son los genéricos de Strapi. `src/index.ts` ab
 con 56 subcategorías si no hay ninguna.
 
 - `screens/carga.dart`: pantalla de carga de 3 s; muestra `app/assets/logo.png` si existe
-- `screens/muro.dart`: muro de noticias y eventos (imagen completa con zoom, Ver más, Compartir por
+- `screens/muro.dart`: muro de Eventos y Avisos (imagen completa con zoom, Ver más, Compartir por
   WhatsApp y Agendar en Google Calendar); `screens/fechas.dart`: formato de fechas
-- Los avisos parroquiales conservan el diseño de tarjeta con panel inferior
+- La pestaña Eventos usa el tipo `noticia`. Avisos usa `aviso-parroquial` (nombre visible "Aviso"),
+  con `emisor` parroquia/ayuntamiento y filtros Todos, Ayuntamiento y Parroquia (interfaz sencilla a propósito).
+  El controlador solo entrega avisos del Ayuntamiento o con `autorizadoParroquia`
 
 Selector de categorías: el campo `clasificacion` (custom field `global::categoria`,
 `src/admin/CategoriaSelect.tsx`) ocupa en el formulario el lugar de categoriaPrincipal (padre) y
@@ -72,7 +74,6 @@ Rol "Capturista": se crea a mano en el panel (ver README.md).
 
 - [ ] No existe la ruta `/api/metricas/registrar` que usa la app; el error se ignora
 - [ ] La API no filtra por `consentimientoEstado`; los campos de consentimiento no son privados
-- [ ] `autorizadoParroquia` solo se filtra en la app, no en el servidor
 - [ ] Valores de plantilla: `com.example.app`, nombre `app`, firma release con llaves debug, README de Flutter
 - [ ] Sin paginación (máx. 100 negocios y categorías, 50 noticias y avisos)
 - [ ] README.md dice 14 categorías; el código carga 15

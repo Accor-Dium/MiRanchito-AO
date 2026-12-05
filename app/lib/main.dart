@@ -40,7 +40,7 @@ class _ShellState extends State<Shell> {
           onDestinationSelected: (i) => setState(() => _i = i),
           destinations: const [
             NavigationDestination(icon: Text('📒', style: TextStyle(fontSize: 22)), label: 'Directorio'),
-            NavigationDestination(icon: Text('📰', style: TextStyle(fontSize: 22)), label: 'Noticias'),
+            NavigationDestination(icon: Text('🎉', style: TextStyle(fontSize: 22)), label: 'Eventos'),
             NavigationDestination(icon: Text('🔔', style: TextStyle(fontSize: 22)), label: 'Avisos'),
             NavigationDestination(icon: Text('📍', style: TextStyle(fontSize: 22)), label: 'Mapa'),
           ],

@@ -62,17 +62,8 @@ class _DirectorioState extends State<DirectorioScreen> {
         ),
       );
 
-  Widget _chip(String texto, bool activo, VoidCallback alTocar) => ChoiceChip(
-        label: Text(texto,
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: activo ? AppColors.blanco : AppColors.tinta)),
-        selected: activo,
-        onSelected: (_) => alTocar(),
-        selectedColor: AppColors.terracota,
-        backgroundColor: Colors.white,
-        side: const BorderSide(color: AppColors.borde),
-        showCheckmark: false,
-        shape: const StadiumBorder(),
-      );
+  Widget _chip(String texto, bool activo, VoidCallback alTocar) =>
+      FiltroOvalo(texto, activo: activo, alTocar: alTocar);
 
   Widget _encabezado() => Container(
         decoration: AppColors.encabezado,

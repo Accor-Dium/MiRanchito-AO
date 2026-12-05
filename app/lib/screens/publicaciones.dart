@@ -3,7 +3,6 @@ import '../api.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'fechas.dart';
 import 'muro.dart';
 
 class _Filtro<T> {
@@ -12,75 +11,16 @@ class _Filtro<T> {
   const _Filtro(this.etiqueta, this.ok);
 }
 
-class _Tarjeta extends StatelessWidget {
-  final Widget etiqueta;
-  final String titulo;
-  final String detalle;
-  final String? imagen;
-  final String? contenido;
-  const _Tarjeta({required this.etiqueta, required this.titulo, required this.detalle, this.imagen, this.contenido});
-
-  Widget _foto(double alto) => ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.network(imagen!,
-            width: double.infinity, height: alto, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-      );
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
-          builder: (_) => SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                etiqueta,
-                const SizedBox(height: 8),
-                Text(titulo, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(detalle, style: const TextStyle(fontSize: 12, color: AppColors.gris)),
-                if (imagen != null) ...[const SizedBox(height: 12), _foto(200)],
-                if ((contenido ?? '').isNotEmpty) ...[const SizedBox(height: 12), Text(contenido!)],
-              ]),
-            ),
-          ),
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: AppColors.borde),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (imagen != null) ...[_foto(120), const SizedBox(height: 8)],
-            etiqueta,
-            const SizedBox(height: 6),
-            Text(titulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            if (detalle.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(detalle, style: const TextStyle(fontSize: 12, color: AppColors.gris)),
-            ],
-          ]),
-        ),
-      );
-}
-
 class _Lista<T> extends StatefulWidget {
   final String titulo;
   final Future<List<T>> Function() cargar;
   final List<_Filtro<T>> filtros;
   final Widget Function(T) tarjeta;
-  final EdgeInsets margen;
   const _Lista(
       {required this.titulo,
       required this.cargar,
       required this.filtros,
-      required this.tarjeta,
-      this.margen = const EdgeInsets.all(16)});
+      required this.tarjeta});
 
   @override
   State<_Lista<T>> createState() => _ListaState<T>();
@@ -128,18 +68,8 @@ class _ListaState<T> extends State<_Lista<T>> {
                   for (var i = 0; i < widget.filtros.length; i++)
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(widget.filtros[i].etiqueta,
-                            style: TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 13, color: _sel == i ? AppColors.blanco : AppColors.tinta)),
-                        selected: _sel == i,
-                        onSelected: (_) => setState(() => _sel = i),
-                        selectedColor: AppColors.terracota,
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: AppColors.borde),
-                        showCheckmark: false,
-                        shape: const StadiumBorder(),
-                      ),
+                      child: FiltroOvalo(widget.filtros[i].etiqueta,
+                          activo: _sel == i, alTocar: () => setState(() => _sel = i)),
                     ),
                 ],
               ),
@@ -173,7 +103,7 @@ class _ListaState<T> extends State<_Lista<T>> {
                       ])
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: widget.margen,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: lista.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => widget.tarjeta(lista[i]),
@@ -190,44 +120,28 @@ class NoticiasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Lista<Noticia>(
-        titulo: '📰 Noticias y eventos',
+        titulo: '🎉 Eventos',
         cargar: Api.noticias,
         filtros: [
-          _Filtro<Noticia>('🏛️ Oficial', (n) => n.tipo == 'oficial'),
-          _Filtro<Noticia>('🎉 Eventos de terceros', (n) => n.tipo != 'oficial'),
+          _Filtro<Noticia>('🏛️ Del Ayuntamiento', (n) => n.tipo == 'oficial'),
+          _Filtro<Noticia>('🎉 De terceros', (n) => n.tipo != 'oficial'),
         ],
-        margen: const EdgeInsets.symmetric(vertical: 8),
-        tarjeta: (n) => PublicacionMuro(n, key: ValueKey(n.id)),
+        tarjeta: Publicacion.evento,
       );
 }
 
 class AvisosScreen extends StatelessWidget {
   const AvisosScreen({super.key});
 
-  Widget _etiqueta(String tipo) => switch (tipo) {
-        'horario' => const Etiqueta('⛪ Horario de misa', fondo: AppColors.grisClaro),
-        'boda' => const Etiqueta('💍 Boda'),
-        'defuncion' => const Etiqueta('🕯️ Defunción', fondo: AppColors.grisClaro),
-        _ => const Etiqueta('📢 Comunicado', fondo: Color(0xFFDCE8F5)),
-      };
-
   @override
   Widget build(BuildContext context) => _Lista<Aviso>(
-        titulo: '🔔 Avisos parroquiales',
+        titulo: '🔔 Avisos',
         cargar: Api.avisos,
         filtros: [
           _Filtro<Aviso>('Todos', (_) => true),
-          _Filtro<Aviso>('⛪ Misas', (a) => a.tipo == 'horario'),
-          _Filtro<Aviso>('💍 Bodas', (a) => a.tipo == 'boda'),
-          _Filtro<Aviso>('🕯️ Defunciones', (a) => a.tipo == 'defuncion'),
-          _Filtro<Aviso>('📢 Comunicados', (a) => a.tipo == 'comunicado'),
+          _Filtro<Aviso>('🏛️ Ayuntamiento', (a) => a.emisor == 'ayuntamiento'),
+          _Filtro<Aviso>('⛪ Parroquia', (a) => a.emisor != 'ayuntamiento'),
         ],
-        tarjeta: (a) => _Tarjeta(
-          etiqueta: _etiqueta(a.tipo),
-          titulo: a.titulo,
-          detalle: unir([fecha(a.fecha ?? a.publicadoEn), a.lugar]),
-          imagen: a.imagenUrl,
-          contenido: a.contenido,
-        ),
+        tarjeta: Publicacion.aviso,
       );
 }

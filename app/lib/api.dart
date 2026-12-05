@@ -41,7 +41,8 @@ class Api {
       .toList();
 
   static Future<List<Aviso>> avisos() async =>
-      (await _listaQ('/api/avisos-parroquiales', {..._vigentes(), 'filters[autorizadoParroquia][\$eq]': 'true'}))
+      // El servidor solo entrega los avisos parroquiales autorizados.
+      (await _listaQ('/api/avisos-parroquiales', _vigentes()))
           .map((e) => Aviso.fromJson(e as Map<String, dynamic>))
           .toList();
 

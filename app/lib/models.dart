@@ -118,16 +118,18 @@ class Noticia {
 }
 
 class Aviso {
-  final String id, titulo, tipo;
-  final String? contenido, imagenUrl, lugar;
+  final String id, titulo, tipo, emisor;
+  final String? contenido, imagenUrl, imagenOriginalUrl, lugar;
   final DateTime? fecha, publicadoEn;
 
   const Aviso({
     required this.id,
     required this.titulo,
     required this.tipo,
+    this.emisor = 'parroquia',
     this.contenido,
     this.imagenUrl,
+    this.imagenOriginalUrl,
     this.lugar,
     this.fecha,
     this.publicadoEn,
@@ -137,8 +139,10 @@ class Aviso {
         id: j['documentId'] as String,
         titulo: j['titulo'] as String,
         tipo: j['tipo'] as String? ?? 'comunicado',
+        emisor: j['emisor'] as String? ?? 'parroquia',
         contenido: j['contenido'] as String?,
         imagenUrl: _imagen(j['imagen']),
+        imagenOriginalUrl: urlAbsoluta((j['imagen'] as Map?)?['url'] as String?),
         lugar: j['lugar'] as String?,
         fecha: _fechaDe(j['fechaEvento']),
         publicadoEn: _fechaDe(j['publishedAt']),

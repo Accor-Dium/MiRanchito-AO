@@ -4,13 +4,22 @@
   "info": {
     "singularName": "aviso-parroquial",
     "pluralName": "avisos-parroquiales",
-    "displayName": "Aviso parroquial"
+    "displayName": "Aviso"
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
+    "emisor": {
+      "type": "enumeration",
+      "enum": [
+        "parroquia",
+        "ayuntamiento"
+      ],
+      "default": "parroquia",
+      "required": true
+    },
     "titulo": {
       "type": "string",
       "required": true

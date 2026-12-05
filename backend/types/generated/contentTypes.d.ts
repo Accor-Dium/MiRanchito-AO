@@ -484,7 +484,7 @@ export interface ApiAvisoParroquialAvisoParroquial
   extends Struct.CollectionTypeSchema {
   collectionName: 'avisos_parroquiales';
   info: {
-    displayName: 'Aviso parroquial';
+    displayName: 'Aviso';
     pluralName: 'avisos-parroquiales';
     singularName: 'aviso-parroquial';
   };
@@ -499,6 +499,9 @@ export interface ApiAvisoParroquialAvisoParroquial
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    emisor: Schema.Attribute.Enumeration<['parroquia', 'ayuntamiento']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'parroquia'>;
     fechaCaducidad: Schema.Attribute.DateTime;
     fechaEvento: Schema.Attribute.DateTime;
     imagen: Schema.Attribute.Media<'images'>;

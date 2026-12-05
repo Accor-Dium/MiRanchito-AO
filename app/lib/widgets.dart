@@ -4,6 +4,37 @@ import 'models.dart';
 import 'screens/ficha.dart';
 import 'theme.dart';
 
+/// Óvalo de filtro cuyo ancho siempre se ajusta al texto completo.
+class FiltroOvalo extends StatelessWidget {
+  final String texto;
+  final bool activo;
+  final VoidCallback alTocar;
+  const FiltroOvalo(this.texto, {super.key, required this.activo, required this.alTocar});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        widthFactor: 1,
+        child: Semantics(
+          button: true,
+          selected: activo,
+          child: Material(
+            color: activo ? AppColors.terracota : AppColors.blanco,
+            shape: StadiumBorder(side: BorderSide(color: activo ? AppColors.terracota : AppColors.borde)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: alTocar,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                child: Text(texto,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13, color: activo ? AppColors.blanco : AppColors.tinta)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 class Etiqueta extends StatelessWidget {
   final String texto;
   final bool verde;

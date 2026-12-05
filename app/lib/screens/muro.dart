@@ -2,36 +2,94 @@ import 'package:flutter/material.dart';
 import '../acciones.dart';
 import '../models.dart';
 import '../theme.dart';
-import '../widgets.dart';
 import 'fechas.dart';
 
-/// Publicación del muro de noticias y eventos.
-class PublicacionMuro extends StatefulWidget {
-  final Noticia n;
-  const PublicacionMuro(this.n, {super.key});
+/// Publicación de muro, usada en Eventos y en Avisos.
+class Publicacion extends StatefulWidget {
+  final String icono, autor, subtitulo, titulo, texto;
+  final String? imagenUrl, lugar;
+  final DateTime? inicio;
+
+  /// En eventos la fecha se destaca en un recuadro; en avisos va en una línea.
+  final bool recuadroFecha;
+  final VoidCallback alCompartir;
+  final VoidCallback? alAgendar;
+
+  const Publicacion({
+    super.key,
+    required this.icono,
+    required this.autor,
+    required this.subtitulo,
+    required this.titulo,
+    required this.texto,
+    required this.alCompartir,
+    this.alAgendar,
+    this.imagenUrl,
+    this.lugar,
+    this.inicio,
+    this.recuadroFecha = false,
+  });
+
+  /// Evento grande (tipo de contenido Noticia).
+  factory Publicacion.evento(Noticia n) {
+    final oficial = n.tipo == 'oficial';
+    final inicio = n.inicio;
+    return Publicacion(
+      key: ValueKey(n.id),
+      icono: oficial ? '🏛️' : '🎉',
+      autor: oficial ? 'Ayuntamiento' : ((n.organizador ?? '').isNotEmpty ? n.organizador! : 'Organizador'),
+      subtitulo: fecha(n.publicadaEn),
+      titulo: n.titulo,
+      texto: (n.contenido ?? '').isNotEmpty ? n.contenido! : (n.resumen ?? ''),
+      imagenUrl: n.imagenOriginalUrl,
+      lugar: n.lugar,
+      inicio: inicio,
+      recuadroFecha: true,
+      alCompartir: () => compartir([n.titulo, n.resumen, n.lugar]),
+      alAgendar: inicio == null
+          ? null
+          : () => agendar(titulo: n.titulo, inicio: inicio, fin: n.fin, lugar: n.lugar, detalle: n.resumen),
+    );
+  }
+
+  /// Aviso de la parroquia o del Ayuntamiento.
+  factory Publicacion.aviso(Aviso a) {
+    final parroquia = a.emisor != 'ayuntamiento';
+    final inicio = a.fecha;
+    return Publicacion(
+      key: ValueKey(a.id),
+      icono: parroquia ? '⛪' : '🏛️',
+      autor: parroquia ? 'Parroquia' : 'Ayuntamiento',
+      subtitulo: fecha(a.publicadoEn),
+      titulo: a.titulo,
+      texto: a.contenido ?? '',
+      imagenUrl: a.imagenOriginalUrl,
+      lugar: a.lugar,
+      inicio: inicio,
+      alCompartir: () => compartir([a.titulo, a.contenido, a.lugar]),
+      alAgendar: inicio == null
+          ? null
+          : () => agendar(titulo: a.titulo, inicio: inicio, lugar: a.lugar, detalle: a.contenido),
+    );
+  }
 
   @override
-  State<PublicacionMuro> createState() => _PublicacionState();
+  State<Publicacion> createState() => _PublicacionState();
 }
 
-class _PublicacionState extends State<PublicacionMuro> {
+class _PublicacionState extends State<Publicacion> {
   bool _abierta = false;
 
-  Noticia get n => widget.n;
-  bool get _oficial => n.tipo == 'oficial';
-
   Widget _encabezado() {
-    final organizador = (n.organizador ?? '').isNotEmpty ? n.organizador! : 'Organizador';
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Row(children: [
-        CircleAvatar(backgroundColor: AppColors.tag, child: Text(_oficial ? '🏛️' : '🎉')),
+        CircleAvatar(backgroundColor: AppColors.tag, child: Text(widget.icono)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_oficial ? 'Ayuntamiento' : organizador, style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text(unir([fecha(n.publicadaEn), _oficial ? 'Oficial' : 'Evento']),
-                style: const TextStyle(fontSize: 12, color: AppColors.gris)),
+            Text(widget.autor, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(widget.subtitulo, style: const TextStyle(fontSize: 12, color: AppColors.gris)),
           ]),
         ),
       ]),
@@ -80,8 +138,8 @@ class _PublicacionState extends State<PublicacionMuro> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(n.titulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            Text(unir(['${hora(l)} h', n.lugar]), style: const TextStyle(fontSize: 12, color: AppColors.gris)),
+            Text(widget.titulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            Text(unir(['${hora(l)} h', widget.lugar]), style: const TextStyle(fontSize: 12, color: AppColors.gris)),
           ]),
         ),
       ]),
@@ -125,8 +183,10 @@ class _PublicacionState extends State<PublicacionMuro> {
 
   @override
   Widget build(BuildContext context) {
-    final inicio = n.inicio;
-    final texto = (n.contenido ?? '').isNotEmpty ? n.contenido! : (n.resumen ?? '');
+    final inicio = widget.inicio;
+    final recuadro = widget.recuadroFecha && inicio != null;
+    final cuando = widget.recuadroFecha || inicio == null ? '' : '📅 ${fecha(inicio)}, ${hora(inicio)} h';
+    final detalle = recuadro ? '' : unir([cuando, (widget.lugar ?? '').isEmpty ? null : '📍 ${widget.lugar}']);
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.blanco,
@@ -134,24 +194,27 @@ class _PublicacionState extends State<PublicacionMuro> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _encabezado(),
-        if (n.imagenOriginalUrl != null) _imagen(n.imagenOriginalUrl!),
-        if (inicio != null)
+        if (widget.imagenUrl != null) _imagen(widget.imagenUrl!),
+        if (recuadro)
           _datosEvento(inicio)
         else
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: Text(n.titulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            child: Text(widget.titulo, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           ),
-        if (inicio == null && (n.lugar ?? '').isNotEmpty)
+        if (detalle.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-            child: Align(alignment: Alignment.centerLeft, child: Etiqueta('📍 ${n.lugar}')),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: Text(detalle, style: const TextStyle(fontSize: 12, color: AppColors.gris)),
           ),
-        if (texto.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), child: _texto(texto)),
+        if (widget.texto.isNotEmpty)
+          Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), child: _texto(widget.texto))
+        else
+          const SizedBox(height: 8),
         const Divider(height: 1, color: AppColors.borde),
         Row(children: [
-          _accion(Icons.share, 'Compartir', () => compartir(n)),
-          if (inicio != null) _accion(Icons.event, 'Agendar', () => agendar(n)),
+          _accion(Icons.share, 'Compartir', widget.alCompartir),
+          if (widget.alAgendar != null) _accion(Icons.event, 'Agendar', widget.alAgendar!),
         ]),
       ]),
     );
