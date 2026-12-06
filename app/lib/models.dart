@@ -70,7 +70,11 @@ class Negocio {
     );
   }
 
-  bool get tieneUbicacion => latitud != null && longitud != null;
+  /// Solo coordenadas dentro de México; así un dato mal capturado no sale en el mapa.
+  bool get tieneUbicacion {
+    final la = latitud, lo = longitud;
+    return la != null && lo != null && la >= 14 && la <= 33 && lo >= -119 && lo <= -86;
+  }
 }
 
 DateTime? _fechaDe(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());

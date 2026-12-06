@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/carga.dart';
 import 'screens/directorio.dart';
+import 'screens/mapa.dart';
 import 'screens/publicaciones.dart';
 import 'theme.dart';
 
@@ -26,18 +27,22 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _i = 0;
+  bool _mapaVisitado = false; // el mapa se carga hasta que se abre por primera vez
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: IndexedStack(index: _i, children: const [
-          DirectorioScreen(),
-          NoticiasScreen(),
-          AvisosScreen(),
-          _Pronto('📍 Mapa'),
+        body: IndexedStack(index: _i, children: [
+          const DirectorioScreen(),
+          const NoticiasScreen(),
+          const AvisosScreen(),
+          _mapaVisitado ? const MapaScreen() : const SizedBox.shrink(),
         ]),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _i,
-          onDestinationSelected: (i) => setState(() => _i = i),
+          onDestinationSelected: (i) => setState(() {
+            _i = i;
+            if (i == 3) _mapaVisitado = true;
+          }),
           destinations: const [
             NavigationDestination(icon: Text('📒', style: TextStyle(fontSize: 22)), label: 'Directorio'),
             NavigationDestination(icon: Text('🎉', style: TextStyle(fontSize: 22)), label: 'Eventos'),
@@ -45,15 +50,5 @@ class _ShellState extends State<Shell> {
             NavigationDestination(icon: Text('📍', style: TextStyle(fontSize: 22)), label: 'Mapa'),
           ],
         ),
-      );
-}
-
-class _Pronto extends StatelessWidget {
-  final String titulo;
-  const _Pronto(this.titulo);
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Text('$titulo\nPróximamente', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
       );
 }
