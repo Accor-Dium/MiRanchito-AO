@@ -35,4 +35,9 @@ void main() {
     expect(n.tieneUbicacion, isTrue);
     expect(n.longitud, -101.0);
   });
+
+  test('Coordenadas fuera de México no cuentan como ubicación', () {
+    final n = Negocio.fromJson({...base, 'latitud': 19.8, 'longitud': 21.4});
+    expect(n.tieneUbicacion, isFalse);
+  });
 }

@@ -25,7 +25,7 @@ Etapa temprana (MVP). Datos de este archivo revisados el 2026-12-03.
 - Estado con `setState` + `FutureBuilder` (sin Provider/Riverpod/Bloc)
 
 Archivos en `app/lib/`:
-- `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa "Próximamente")
+- `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa; `screens/mapa.dart`: pines por categoría y tarjeta con Llamar / Ver ficha; `tieneUbicacion` solo acepta coordenadas dentro de México)
 - `config.dart`: `API_BASE` y `urlAbsoluta`
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)
