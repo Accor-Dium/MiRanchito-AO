@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'acciones.dart';
 import 'models.dart';
@@ -19,8 +18,8 @@ class FiltroOvalo extends StatelessWidget {
           button: true,
           selected: activo,
           child: Material(
-            color: activo ? AppColors.terracota : AppColors.blanco,
-            shape: StadiumBorder(side: BorderSide(color: activo ? AppColors.terracota : AppColors.borde)),
+            color: activo ? AppColors.primario : AppColors.blanco,
+            shape: StadiumBorder(side: BorderSide(color: activo ? AppColors.primario : AppColors.borde)),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: alTocar,
@@ -74,10 +73,8 @@ class ImagenNegocio extends StatelessWidget {
         color: AppColors.blanco,
         child: url == null
             ? _vacio()
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
-                errorWidget: (_, _, _) => _vacio()),
+            : Image.network(url,
+                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain, errorBuilder: (_, _, _) => _vacio()),
       ),
     );
   }

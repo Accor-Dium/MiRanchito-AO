@@ -12,7 +12,7 @@ class MiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'App municipal',
+        title: 'Mi Municipio: AO',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const PantallaDeCarga(child: Shell()),

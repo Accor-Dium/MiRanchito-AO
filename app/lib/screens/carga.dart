@@ -40,8 +40,7 @@ class _CargaState extends State<PantallaDeCarga> {
   // Muestra assets/logo.png; mientras no exista, no ocupa espacio.
   Widget _logo() => Image.asset(
         'assets/logo.png',
-        width: 160,
-        height: 160,
+        width: 240,
         fit: BoxFit.contain,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
       );
@@ -57,10 +56,10 @@ class _CargaState extends State<PantallaDeCarga> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   _logo(),
                   const SizedBox(height: 16),
-                  const Text('ÁLVARO OBREGÓN',
+                  const Text('Mi Municipio: AO',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1)),
                   const SizedBox(height: 20),
-                  const CircularProgressIndicator(color: AppColors.terracota),
+                  const CircularProgressIndicator(color: AppColors.primario),
                   const SizedBox(height: 12),
                   const Text('Cargando…', style: TextStyle(color: AppColors.gris)),
                 ]),

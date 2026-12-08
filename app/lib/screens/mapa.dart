@@ -110,7 +110,7 @@ class _MapaState extends State<MapaScreen> {
           },
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: Icon(Icons.location_on, size: activo ? 56 : 42, color: activo ? AppColors.tinta : AppColors.terracota),
+            child: Icon(Icons.location_on, size: activo ? 56 : 42, color: activo ? AppColors.acento : AppColors.primario),
           ),
         ),
       ),

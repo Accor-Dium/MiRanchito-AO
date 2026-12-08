@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -93,7 +92,7 @@ class _FichaState extends State<FichaScreen> {
                 onPressed: () => comoLlegar(n),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.tag,
-                  foregroundColor: AppColors.terracota,
+                  foregroundColor: AppColors.primario,
                   minimumSize: const Size.fromHeight(44),
                 ),
                 child: const Text('🧭 Cómo llegar'),
@@ -117,10 +116,10 @@ class _Resumen extends StatelessWidget {
   Widget _imagen() {
     final url = n.fotoUrl ?? n.logoUrl;
     if (url == null) return _sinImagen();
-    return CachedNetworkImage(
-      imageUrl: url,
+    return Image.network(
+      url,
       fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
-      errorWidget: (_, _, _) => _sinImagen(),
+      errorBuilder: (_, _, _) => _sinImagen(),
     );
   }
 

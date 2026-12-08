@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../acciones.dart';
 import '../models.dart';
@@ -104,12 +103,14 @@ class _PublicacionState extends State<Publicacion> {
           width: double.infinity,
           color: AppColors.tag,
           constraints: const BoxConstraints(maxHeight: 480),
-          child: CachedNetworkImage(
-            imageUrl: url,
+          child: Image.network(
+            url,
             width: double.infinity,
             fit: BoxFit.contain,
-            placeholder: (_, _) => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
-            errorWidget: (_, _, _) =>
+            frameBuilder: (_, imagen, cuadro, inmediata) => inmediata || cuadro != null
+                ? imagen
+                : const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+            errorBuilder: (_, _, _) =>
                 const SizedBox(height: 80, child: Center(child: Text('No se pudo cargar la imagen'))),
           ),
         ),
@@ -129,9 +130,9 @@ class _PublicacionState extends State<Publicacion> {
           ),
           child: Column(children: [
             Text(meses[l.month - 1].toUpperCase(),
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.terracota)),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primario)),
             Text('${l.day}',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.terracota)),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primario)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -164,7 +165,7 @@ class _PublicacionState extends State<Publicacion> {
         if (largo)
           TextButton(
             onPressed: () => setState(() => _abierta = !_abierta),
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.terracota),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.primario),
             child: Text(_abierta ? 'Ver menos' : 'Ver más'),
           ),
       ]);
@@ -233,10 +234,9 @@ class _ImagenCompleta extends StatelessWidget {
           child: InteractiveViewer(
             maxScale: 5,
             child: SizedBox.expand(
-              child: CachedNetworkImage(
-                  imageUrl: url,
+              child: Image.network(url,
                   fit: BoxFit.contain,
-                  errorWidget: (_, _, _) => const Center(
+                  errorBuilder: (_, _, _) => const Center(
                       child: Text('No se pudo cargar la imagen', style: TextStyle(color: Colors.white)))),
             ),
           ),
