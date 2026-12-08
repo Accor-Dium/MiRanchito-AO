@@ -37,7 +37,7 @@ class _ListaState<T> extends State<_Lista<T>> {
   }
 
   Future<void> _recargar() async {
-    setState(() => _f = widget.cargar());
+    setState(() => _f = Api.invalidar().then((_) => widget.cargar()));
     try {
       await _f;
     } catch (_) {}
