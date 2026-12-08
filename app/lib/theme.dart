@@ -11,6 +11,9 @@ class AppColors {
   static const grisClaro = Color(0xFFEEEEEE);
   static const verdeFondo = Color(0xFFDCEBDD);
   static const verde = Color(0xFF1F4D2B);
+
+  /// Verde del logo y del ícono de la app.
+  static const verdeMarca = Color(0xFF166534);
   static const tag = Color(0xFFFBEAE6);
 
   /// Fondo de los encabezados: blanco con una línea inferior.
