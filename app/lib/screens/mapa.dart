@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../acciones.dart';
 import '../api.dart';
+import '../config.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -39,10 +40,15 @@ class _MapaState extends State<MapaScreen> {
     return _Datos(r[0] as List<Categoria>, (r[1] as List<Negocio>).where((n) => n.tieneUbicacion).toList());
   }
 
+  Future<_Datos> _refrescar() async {
+    await Api.invalidar();
+    return _cargar();
+  }
+
   void _recargar() => setState(() {
         _elegido = null;
         _cat = null;
-        _datos = _cargar();
+        _datos = _refrescar();
       });
 
   bool _enCategoria(Negocio n, Categoria c, List<Categoria> cats) {
@@ -166,7 +172,7 @@ class _MapaState extends State<MapaScreen> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.app', // cambia por tu applicationId
+                userAgentPackageName: userAgentMapa,
               ),
               MarkerLayer(markers: orden.map(_pin).toList()),
               const RichAttributionWidget(

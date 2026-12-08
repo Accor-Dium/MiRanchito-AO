@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../acciones.dart';
 import '../api.dart';
+import '../config.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -67,7 +69,7 @@ class _FichaState extends State<FichaScreen> {
                     children: [
                       TileLayer(
                         urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'com.example.app', // cambia por tu applicationId
+                        userAgentPackageName: userAgentMapa,
                       ),
                       MarkerLayer(markers: [
                         Marker(
@@ -115,10 +117,10 @@ class _Resumen extends StatelessWidget {
   Widget _imagen() {
     final url = n.fotoUrl ?? n.logoUrl;
     if (url == null) return _sinImagen();
-    return Image.network(
-      url,
+    return CachedNetworkImage(
+      imageUrl: url,
       fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
-      errorBuilder: (_, _, _) => _sinImagen(),
+      errorWidget: (_, _, _) => _sinImagen(),
     );
   }
 

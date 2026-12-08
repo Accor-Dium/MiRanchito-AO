@@ -1,14 +1,73 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
 import 'models.dart';
 
 class Api {
-  static Future<List<dynamic>> _lista(String ruta) async {
-    final r = await http.get(Uri.parse('$apiBase$ruta')).timeout(const Duration(seconds: 15));
-    if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
-    return (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['data'] as List;
+  /// Cuánto tiempo se reutiliza lo guardado en el teléfono antes de volver a pedirlo.
+  static const _vida = Duration(minutes: 15);
+  static final Map<String, Future<List<dynamic>>> _enCurso = {};
+
+  /// Si dos pantallas piden lo mismo a la vez, se hace una sola petición.
+  static Future<List<dynamic>> _conCache(String clave, Future<List<dynamic>> Function() pedir) =>
+      _enCurso.putIfAbsent(clave, () async {
+        try {
+          return await _cache(clave, pedir);
+        } finally {
+          _enCurso.remove(clave);
+        }
+      });
+
+  /// Usa la copia guardada si tiene menos de 15 minutos; si no, pide al servidor y la renueva.
+  /// Sin conexión, usa la copia guardada aunque sea más vieja.
+  static Future<List<dynamic>> _cache(String clave, Future<List<dynamic>> Function() pedir) async {
+    SharedPreferences? p;
+    try {
+      p = await SharedPreferences.getInstance();
+    } catch (_) {}
+    List<dynamic>? copia;
+    int? hora;
+    if (p != null) {
+      hora = p.getInt('hora:$clave');
+      final texto = p.getString('cache:$clave');
+      if (texto != null) {
+        try {
+          copia = jsonDecode(texto) as List;
+        } catch (_) {}
+      }
+    }
+    final ahora = DateTime.now().millisecondsSinceEpoch;
+    if (copia != null && hora != null && ahora >= hora && ahora - hora < _vida.inMilliseconds) return copia;
+    try {
+      final datos = await pedir();
+      if (p != null) {
+        await p.setString('cache:$clave', jsonEncode(datos));
+        await p.setInt('hora:$clave', ahora);
+      }
+      return datos;
+    } catch (_) {
+      if (copia != null) return copia;
+      rethrow;
+    }
   }
+
+  /// Marca todo como vencido: la siguiente consulta va al servidor (jalar para actualizar).
+  /// Las copias quedan como respaldo por si no hay conexión.
+  static Future<void> invalidar() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      for (final k in p.getKeys().where((k) => k.startsWith('hora:')).toList()) {
+        await p.remove(k);
+      }
+    } catch (_) {}
+  }
+
+  static Future<List<dynamic>> _lista(String ruta) => _conCache(ruta, () async {
+        final r = await http.get(Uri.parse('$apiBase$ruta')).timeout(const Duration(seconds: 15));
+        if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
+        return (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['data'] as List;
+      });
 
   static Future<List<Categoria>> categorias() async =>
       (await _lista('/api/categorias?populate=padre&pagination[pageSize]=100&sort=orden'))
@@ -20,12 +79,13 @@ class Api {
       .map((e) => Negocio.fromJson(e as Map<String, dynamic>))
       .toList();
 
-  static Future<List<dynamic>> _listaQ(String ruta, Map<String, String> q) async {
-    final u = Uri.parse(apiBase).replace(path: ruta, queryParameters: q);
-    final r = await http.get(u).timeout(const Duration(seconds: 15));
-    if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
-    return (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['data'] as List;
-  }
+  // La clave es solo la ruta: los filtros cambian con la hora y no deben crear una copia nueva cada vez.
+  static Future<List<dynamic>> _listaQ(String ruta, Map<String, String> q) => _conCache(ruta, () async {
+        final u = Uri.parse(apiBase).replace(path: ruta, queryParameters: q);
+        final r = await http.get(u).timeout(const Duration(seconds: 15));
+        if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
+        return (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['data'] as List;
+      });
 
   // Solo lo que no ha caducado (sin fecha de caducidad, o con fecha futura).
   static Map<String, String> _vigentes() => {

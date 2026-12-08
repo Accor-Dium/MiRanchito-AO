@@ -34,6 +34,11 @@ class _DirectorioState extends State<DirectorioScreen> {
     return _Datos(r[0] as List<Categoria>, r[1] as List<Negocio>);
   }
 
+  Future<_Datos> _refrescar() async {
+    await Api.invalidar();
+    return _cargar();
+  }
+
   bool _coincide(Negocio n, List<Categoria> cats) {
     if (_domicilio && !n.servicioDomicilio) return false;
     final ids = <String>{};
@@ -117,8 +122,10 @@ class _DirectorioState extends State<DirectorioScreen> {
             ? const Center(child: Text('No encontramos negocios con esos filtros.'))
             : RefreshIndicator(
                 onRefresh: () async {
-                  setState(() => _datos = _cargar());
-                  await _datos;
+                  setState(() => _datos = _refrescar());
+                  try {
+                    await _datos;
+                  } catch (_) {}
                 },
                 child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -148,7 +155,7 @@ class _DirectorioState extends State<DirectorioScreen> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Text('No pudimos cargar el directorio. Revisa tu conexión.', textAlign: TextAlign.center),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: () => setState(() => _datos = _cargar()), child: const Text('Reintentar')),
+                      FilledButton(onPressed: () => setState(() => _datos = _refrescar()), child: const Text('Reintentar')),
                     ]),
                   ),
                 );
