@@ -19,8 +19,8 @@ class FiltroOvalo extends StatelessWidget {
           button: true,
           selected: activo,
           child: Material(
-            color: activo ? AppColors.terracota : AppColors.blanco,
-            shape: StadiumBorder(side: BorderSide(color: activo ? AppColors.terracota : AppColors.borde)),
+            color: activo ? AppColors.primario : AppColors.blanco,
+            shape: StadiumBorder(side: BorderSide(color: activo ? AppColors.primario : AppColors.borde)),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: alTocar,

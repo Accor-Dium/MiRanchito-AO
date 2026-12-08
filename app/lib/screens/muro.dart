@@ -129,9 +129,9 @@ class _PublicacionState extends State<Publicacion> {
           ),
           child: Column(children: [
             Text(meses[l.month - 1].toUpperCase(),
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.terracota)),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primario)),
             Text('${l.day}',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.terracota)),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primario)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -164,7 +164,7 @@ class _PublicacionState extends State<Publicacion> {
         if (largo)
           TextButton(
             onPressed: () => setState(() => _abierta = !_abierta),
-            style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.terracota),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.primario),
             child: Text(_abierta ? 'Ver menos' : 'Ver más'),
           ),
       ]);

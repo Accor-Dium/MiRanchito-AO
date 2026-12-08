@@ -93,7 +93,7 @@ class _FichaState extends State<FichaScreen> {
                 onPressed: () => comoLlegar(n),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.tag,
-                  foregroundColor: AppColors.terracota,
+                  foregroundColor: AppColors.primario,
                   minimumSize: const Size.fromHeight(44),
                 ),
                 child: const Text('🧭 Cómo llegar'),

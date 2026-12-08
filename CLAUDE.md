@@ -30,7 +30,7 @@ Archivos en `app/lib/`:
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)
 - `acciones.dart`: llamar, WhatsApp (prefijo 52 a números de 10 dígitos), cómo llegar
-- `theme.dart` (paleta blanco y terracota en AppColors, Nunito; sin Noto Color Emoji
+- `theme.dart` (paleta blanco, verde del logo (primario) y naranja de acento en AppColors, Nunito; sin Noto Color Emoji
   porque congelaba la carga en Chrome), `widgets.dart` (componentes compartidos;
   la tarjeta del directorio usa imagen de 96 px y etiquetas de categoría y subcategoría)
 - La ficha muestra imagen a la izquierda y datos a la derecha (primera foto, si no el logo)

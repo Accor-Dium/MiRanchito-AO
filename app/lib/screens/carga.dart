@@ -59,7 +59,7 @@ class _CargaState extends State<PantallaDeCarga> {
                   const Text('Mi Municipio: AO',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1)),
                   const SizedBox(height: 20),
-                  const CircularProgressIndicator(color: AppColors.verdeMarca),
+                  const CircularProgressIndicator(color: AppColors.primario),
                   const SizedBox(height: 12),
                   const Text('Cargando…', style: TextStyle(color: AppColors.gris)),
                 ]),
