@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'acciones.dart';
 import 'models.dart';
@@ -74,10 +73,8 @@ class ImagenNegocio extends StatelessWidget {
         color: AppColors.blanco,
         child: url == null
             ? _vacio()
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
-                errorWidget: (_, _, _) => _vacio()),
+            : Image.network(url,
+                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain, errorBuilder: (_, _, _) => _vacio()),
       ),
     );
   }
