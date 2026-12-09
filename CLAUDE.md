@@ -25,7 +25,7 @@ Etapa temprana (MVP). Datos de este archivo revisados el 2026-12-03.
 - Estado con `setState` + `FutureBuilder` (sin Provider/Riverpod/Bloc)
 
 Archivos en `app/lib/`:
-- `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa; `screens/mapa.dart`: pines por categoría y tarjeta con Llamar / Ver ficha; `tieneUbicacion` solo acepta coordenadas dentro de México). `api.dart` guarda las listas en el teléfono (shared_preferences) y las reutiliza (15 min el directorio y el mapa, 2 min eventos y avisos); jalar para actualizar o Reintentar llama `Api.invalidar()`; sin conexión usa la copia vieja. Las imágenes usan Image.network: con cached_network_image se ponían negras o caían al emoji al volver de una ficha, así que se descartó
+- `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa; `screens/mapa.dart`: pines por categoría y tarjeta con Llamar / Ver ficha; `tieneUbicacion` solo acepta coordenadas dentro de México). `api.dart` guarda las listas en el teléfono (shared_preferences) y las reutiliza (15 min el directorio y el mapa, 2 min eventos y avisos); jalar para actualizar o Reintentar llama `Api.invalidar()`; si la copia ya venció se muestra de inmediato y se renueva en segundo plano (`Api.cambios` avisa a las pantallas si algo cambió); sin conexión se queda con la copia. Las imágenes usan Image.network: con cached_network_image se ponían negras o caían al emoji al volver de una ficha, así que se descartó
 - `config.dart`: `API_BASE` y `urlAbsoluta`
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)

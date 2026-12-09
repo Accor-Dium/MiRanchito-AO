@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
@@ -10,6 +12,12 @@ class Api {
   static const _vidaDirectorio = Duration(minutes: 15);
   static const _vidaPublicaciones = Duration(minutes: 2);
   static final Map<String, Future<List<dynamic>>> _enCurso = {};
+  static final Set<String> _renovando = {};
+  static final Set<String> _forzadas = {};
+
+  /// Sube cada vez que una renovación en segundo plano trae datos distintos a los que se mostraron.
+  /// Las pantallas lo escuchan para volver a leer (ya desde la copia nueva, sin red).
+  static final ValueNotifier<int> cambios = ValueNotifier(0);
 
   /// Si dos pantallas piden lo mismo a la vez, se hace una sola petición.
   static Future<List<dynamic>> _conCache(String clave, Duration vida, Future<List<dynamic>> Function() pedir) =>
@@ -21,8 +29,9 @@ class Api {
         }
       });
 
-  /// Usa la copia guardada si es más nueva que [vida]; si no, pide al servidor y la renueva.
-  /// Sin conexión, usa la copia guardada aunque sea más vieja.
+  /// Usa la copia guardada si es más nueva que [vida]. Si es más vieja, la entrega de inmediato
+  /// y la renueva en segundo plano (avisa por [cambios] si algo cambió). Sin copia, espera al servidor.
+  /// Tras [invalidar] (jalar para actualizar) sí espera al servidor, y si falla usa la copia.
   static Future<List<dynamic>> _cache(String clave, Duration vida, Future<List<dynamic>> Function() pedir) async {
     SharedPreferences? p;
     try {
@@ -39,14 +48,16 @@ class Api {
         } catch (_) {}
       }
     }
+    final forzar = _forzadas.remove(clave);
     final ahora = DateTime.now().millisecondsSinceEpoch;
-    if (copia != null && hora != null && ahora >= hora && ahora - hora < vida.inMilliseconds) return copia;
+    if (copia != null && !forzar) {
+      final vigente = hora != null && ahora >= hora && ahora - hora < vida.inMilliseconds;
+      if (!vigente) _renovar(clave, pedir, copia, p);
+      return copia;
+    }
     try {
       final datos = await pedir();
-      if (p != null) {
-        await p.setString('cache:$clave', jsonEncode(datos));
-        await p.setInt('hora:$clave', ahora);
-      }
+      await _guardar(p, clave, datos);
       return datos;
     } catch (_) {
       if (copia != null) return copia;
@@ -54,12 +65,38 @@ class Api {
     }
   }
 
+  static Future<void> _guardar(SharedPreferences? p, String clave, List<dynamic> datos) async {
+    if (p == null) return;
+    await p.setString('cache:$clave', jsonEncode(datos));
+    await p.setInt('hora:$clave', DateTime.now().millisecondsSinceEpoch);
+  }
+
+  static void _renovar(String clave, Future<List<dynamic>> Function() pedir, List<dynamic> copia, SharedPreferences? p) {
+    if (!_renovando.add(clave)) return;
+    unawaited(() async {
+      try {
+        final datos = await pedir();
+        await _guardar(p, clave, datos);
+        if (jsonEncode(datos) != jsonEncode(copia)) cambios.value++;
+      } catch (_) {
+        // Sin conexión: se sigue mostrando la copia, sin molestar al usuario.
+      } finally {
+        _renovando.remove(clave);
+      }
+    }());
+  }
+
+  @visibleForTesting
+  static Future<List<dynamic>> cacheParaPruebas(String clave, Duration vida, Future<List<dynamic>> Function() pedir) =>
+      _cache(clave, vida, pedir);
+
   /// Marca todo como vencido: la siguiente consulta va al servidor (jalar para actualizar).
   /// Las copias quedan como respaldo por si no hay conexión.
   static Future<void> invalidar() async {
     try {
       final p = await SharedPreferences.getInstance();
       for (final k in p.getKeys().where((k) => k.startsWith('hora:')).toList()) {
+        _forzadas.add(k.substring(5));
         await p.remove(k);
       }
     } catch (_) {}
