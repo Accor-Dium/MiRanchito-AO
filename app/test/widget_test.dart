@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/actualizacion.dart';
+import 'package:app/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/models.dart';
 
 void main() {
@@ -51,5 +55,42 @@ void main() {
   test('Coordenadas fuera de México no cuentan como ubicación', () {
     final n = Negocio.fromJson({...base, 'latitud': 19.8, 'longitud': 21.4});
     expect(n.tieneUbicacion, isFalse);
+  });
+
+  group('Caché', () {
+    const vida = Duration(minutes: 2);
+    final vieja = DateTime.now().subtract(const Duration(hours: 1)).millisecondsSinceEpoch;
+
+    test('Copia vencida: se entrega al instante y se renueva por detrás', () async {
+      SharedPreferences.setMockInitialValues({'cache:t1': '["viejo"]', 'hora:t1': vieja});
+      final servidor = Completer<List<dynamic>>();
+      final avisos = Api.cambios.value;
+      final r = await Api.cacheParaPruebas('t1', vida, () => servidor.future);
+      expect(r, ['viejo']); // no esperó al servidor
+      servidor.complete(['nuevo']);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(Api.cambios.value, avisos + 1);
+      expect(await Api.cacheParaPruebas('t1', vida, () async => ['otro']), ['nuevo']);
+    });
+
+    test('Sin conexión se queda con la copia y no avisa', () async {
+      SharedPreferences.setMockInitialValues({'cache:t2': '["viejo"]', 'hora:t2': vieja});
+      final avisos = Api.cambios.value;
+      final r = await Api.cacheParaPruebas('t2', vida, () async => throw Exception('sin red'));
+      expect(r, ['viejo']);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(Api.cambios.value, avisos);
+    });
+
+    test('Sin copia espera al servidor', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(await Api.cacheParaPruebas('t3', vida, () async => ['a']), ['a']);
+    });
+
+    test('Jalar para actualizar espera datos frescos', () async {
+      SharedPreferences.setMockInitialValues({'cache:t4': '["viejo"]', 'hora:t4': vieja});
+      await Api.invalidar();
+      expect(await Api.cacheParaPruebas('t4', vida, () async => ['fresco']), ['fresco']);
+    });
   });
 }

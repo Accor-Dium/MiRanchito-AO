@@ -33,6 +33,18 @@ class _MapaState extends State<MapaScreen> {
   void initState() {
     super.initState();
     _datos = _cargar();
+    Api.cambios.addListener(_alCambiar);
+  }
+
+  @override
+  void dispose() {
+    Api.cambios.removeListener(_alCambiar);
+    super.dispose();
+  }
+
+  // Llegaron datos nuevos en segundo plano: se vuelven a leer sin perder el filtro ni el pin elegido.
+  void _alCambiar() {
+    if (mounted) setState(() => _datos = _cargar());
   }
 
   Future<_Datos> _cargar() async {
@@ -202,7 +214,7 @@ class _MapaState extends State<MapaScreen> {
           child: FutureBuilder<_Datos>(
             future: _datos,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
+              if (snap.connectionState != ConnectionState.done && !snap.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snap.hasError) {

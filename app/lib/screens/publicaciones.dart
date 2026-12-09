@@ -34,6 +34,18 @@ class _ListaState<T> extends State<_Lista<T>> {
   void initState() {
     super.initState();
     _f = widget.cargar();
+    Api.cambios.addListener(_alCambiar);
+  }
+
+  @override
+  void dispose() {
+    Api.cambios.removeListener(_alCambiar);
+    super.dispose();
+  }
+
+  // Llegaron datos nuevos en segundo plano: se vuelven a leer sin perder la pestaña elegida.
+  void _alCambiar() {
+    if (mounted) setState(() => _f = widget.cargar());
   }
 
   Future<void> _recargar() async {
@@ -80,7 +92,7 @@ class _ListaState<T> extends State<_Lista<T>> {
           child: FutureBuilder<List<T>>(
             future: _f,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+              if (snap.connectionState != ConnectionState.done && !snap.hasData) return const Center(child: CircularProgressIndicator());
               if (snap.hasError) {
                 return Center(
                   child: Padding(
