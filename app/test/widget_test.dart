@@ -1,8 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/actualizacion.dart';
 import 'package:app/models.dart';
 
 void main() {
+  test('Versiones: detecta cuando la de GitHub es más nueva', () {
+    expect(esMasNueva('1.0.0', 'v1.0.1'), isTrue);
+    expect(esMasNueva('1.0.9', '1.1.0'), isTrue);
+    expect(esMasNueva('1.9.0', 'v2.0.0'), isTrue);
+    expect(esMasNueva('1.0.0', 'v1.0.0'), isFalse);
+    expect(esMasNueva('1.2.0+5', 'v1.2.0'), isFalse);
+    expect(esMasNueva('1.2.0', 'v1.1.9'), isFalse);
+    expect(esMasNueva('1.0.0', 'basura'), isFalse);
+    expect(esMasNueva('1.0', 'v1.0.1'), isTrue);
+  });
+
   final base = <String, dynamic>{'documentId': 'abc', 'nombre': 'Negocio de prueba'};
 
   test('Negocio sin datos opcionales', () {

@@ -83,3 +83,11 @@ Rol "Capturista": se crea a mano en el panel (ver README.md).
 
 - Nunca subir `.env`, tokens ni documentos de consentimiento.
 - El consentimiento se guarda como folio de referencia; el archivo vive fuera del repo.
+
+## Publicar una versión nueva (aviso de actualización)
+La app consulta al abrir el último Release de GitHub (`app/lib/actualizacion.dart`, una vez por arranque, falla en silencio) y, si su etiqueta es mayor que la versión instalada, ofrece descargar el APK.
+1. Subir `version:` en `app/pubspec.yaml` (ej. `1.0.1+2`; lo que cuenta para el aviso es la parte antes del `+`).
+2. `flutter build apk --release --dart-define=API_BASE=https://TU-DOMINIO`.
+3. En GitHub: Releases > Draft a new release, etiqueta `v1.0.1` (igual a la versión), adjuntar el `app-release.apk`, publicar (no como borrador ni pre-release).
+4. El APK debe ir firmado siempre con la misma llave; si cambia la firma, Android no deja actualizar encima. Pendiente: llave de release propia (ahora se firma con la de depuración).
+
