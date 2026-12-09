@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'actualizacion.dart';
 import 'screens/carga.dart';
 import 'screens/directorio.dart';
 import 'screens/mapa.dart';
@@ -28,6 +29,15 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _i = 0;
   bool _mapaVisitado = false; // el mapa se carga hasta que se abre por primera vez
+
+  @override
+  void initState() {
+    super.initState();
+    // Se espera a que termine la pantalla de carga antes de avisar de una versión nueva.
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) avisarSiHayActualizacion(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

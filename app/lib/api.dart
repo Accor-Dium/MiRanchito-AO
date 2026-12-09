@@ -6,22 +6,24 @@ import 'models.dart';
 
 class Api {
   /// Cuánto tiempo se reutiliza lo guardado en el teléfono antes de volver a pedirlo.
-  static const _vida = Duration(minutes: 15);
+  /// El directorio cambia poco (15 min); eventos y avisos se quieren ver pronto (2 min).
+  static const _vidaDirectorio = Duration(minutes: 15);
+  static const _vidaPublicaciones = Duration(minutes: 2);
   static final Map<String, Future<List<dynamic>>> _enCurso = {};
 
   /// Si dos pantallas piden lo mismo a la vez, se hace una sola petición.
-  static Future<List<dynamic>> _conCache(String clave, Future<List<dynamic>> Function() pedir) =>
+  static Future<List<dynamic>> _conCache(String clave, Duration vida, Future<List<dynamic>> Function() pedir) =>
       _enCurso.putIfAbsent(clave, () async {
         try {
-          return await _cache(clave, pedir);
+          return await _cache(clave, vida, pedir);
         } finally {
           _enCurso.remove(clave);
         }
       });
 
-  /// Usa la copia guardada si tiene menos de 15 minutos; si no, pide al servidor y la renueva.
+  /// Usa la copia guardada si es más nueva que [vida]; si no, pide al servidor y la renueva.
   /// Sin conexión, usa la copia guardada aunque sea más vieja.
-  static Future<List<dynamic>> _cache(String clave, Future<List<dynamic>> Function() pedir) async {
+  static Future<List<dynamic>> _cache(String clave, Duration vida, Future<List<dynamic>> Function() pedir) async {
     SharedPreferences? p;
     try {
       p = await SharedPreferences.getInstance();
@@ -38,7 +40,7 @@ class Api {
       }
     }
     final ahora = DateTime.now().millisecondsSinceEpoch;
-    if (copia != null && hora != null && ahora >= hora && ahora - hora < _vida.inMilliseconds) return copia;
+    if (copia != null && hora != null && ahora >= hora && ahora - hora < vida.inMilliseconds) return copia;
     try {
       final datos = await pedir();
       if (p != null) {
@@ -63,7 +65,7 @@ class Api {
     } catch (_) {}
   }
 
-  static Future<List<dynamic>> _lista(String ruta) => _conCache(ruta, () async {
+  static Future<List<dynamic>> _lista(String ruta) => _conCache(ruta, _vidaDirectorio, () async {
         final r = await http.get(Uri.parse('$apiBase$ruta')).timeout(const Duration(seconds: 15));
         if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
         return (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['data'] as List;
@@ -80,7 +82,7 @@ class Api {
       .toList();
 
   // La clave es solo la ruta: los filtros cambian con la hora y no deben crear una copia nueva cada vez.
-  static Future<List<dynamic>> _listaQ(String ruta, Map<String, String> q) => _conCache(ruta, () async {
+  static Future<List<dynamic>> _listaQ(String ruta, Map<String, String> q) => _conCache(ruta, _vidaPublicaciones, () async {
         final u = Uri.parse(apiBase).replace(path: ruta, queryParameters: q);
         final r = await http.get(u).timeout(const Duration(seconds: 15));
         if (r.statusCode != 200) throw Exception('Error ${r.statusCode}');
