@@ -42,10 +42,10 @@
       "type": "string"
     },
     "latitud": {
-      "type": "decimal"
+      "type": "float"
     },
     "longitud": {
-      "type": "decimal"
+      "type": "float"
     },
     "horario": {
       "type": "text"
