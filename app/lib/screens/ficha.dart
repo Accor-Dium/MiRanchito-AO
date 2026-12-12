@@ -114,14 +114,26 @@ class _Resumen extends StatelessWidget {
   Widget _sinImagen() => const Center(child: Text('🏪', style: TextStyle(fontSize: 48)));
 
   // Primera foto; si no hay, el logo (completo, sin recortar); si no, un icono.
-  Widget _imagen() {
-    final url = n.fotoUrl ?? n.logoUrl;
-    if (url == null) return _sinImagen();
-    return Image.network(
-      url,
-      fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain,
-      errorBuilder: (_, _, _) => _sinImagen(),
-    );
+  // Debajo va la misma imagen que ya se vio en la tarjeta (sigue en memoria), y encima la
+  // versión más grande entra con un desvanecido: así no hay un salto de "vacío" a foto.
+  Widget _imagen(BuildContext context) {
+    final grande = n.fotoUrl ?? n.logoUrl;
+    if (grande == null) return _sinImagen();
+    final chica = n.fotoMiniUrl ?? n.logoUrl;
+    final px = (ImagenNegocio.lado * MediaQuery.devicePixelRatioOf(context)).round();
+    final ajuste = n.fotoUrl != null ? BoxFit.cover : BoxFit.contain;
+    return Stack(fit: StackFit.expand, children: [
+      if (chica != null)
+        Image.network(chica, cacheWidth: px, fit: ajuste, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+      Image.network(
+        grande,
+        fit: ajuste,
+        frameBuilder: (_, imagen, cuadro, inmediata) => inmediata
+            ? imagen
+            : AnimatedOpacity(opacity: cuadro == null ? 0 : 1, duration: const Duration(milliseconds: 250), child: imagen),
+        errorBuilder: (_, _, _) => chica == null ? _sinImagen() : const SizedBox.shrink(),
+      ),
+    ]);
   }
 
   Widget _dato(String icono, String texto) => Padding(
@@ -148,7 +160,7 @@ class _Resumen extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: Stack(children: [
-                Positioned.fill(child: _imagen()),
+                Positioned.fill(child: _imagen(context)),
               ]),
             ),
             Expanded(
