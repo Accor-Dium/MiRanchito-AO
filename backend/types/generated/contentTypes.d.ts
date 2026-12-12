@@ -634,7 +634,7 @@ export interface ApiNegocioNegocio extends Struct.CollectionTypeSchema {
     enlace: Schema.Attribute.String;
     fotos: Schema.Attribute.Media<'images', true>;
     horario: Schema.Attribute.Text;
-    latitud: Schema.Attribute.Decimal;
+    latitud: Schema.Attribute.Float;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -642,7 +642,7 @@ export interface ApiNegocioNegocio extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     logo: Schema.Attribute.Media<'images'>;
-    longitud: Schema.Attribute.Decimal;
+    longitud: Schema.Attribute.Float;
     nombre: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
     servicioDomicilio: Schema.Attribute.Boolean &
