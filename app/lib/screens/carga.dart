@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../theme.dart';
 
-/// Cubre la app 5 segundos con la animación de carga. La app se construye debajo.
+/// Cubre la app 6 segundos con la animación de carga. La app se construye debajo.
 class PantallaDeCarga extends StatefulWidget {
   final Widget child;
   const PantallaDeCarga({super.key, required this.child});
@@ -12,18 +12,18 @@ class PantallaDeCarga extends StatefulWidget {
 }
 
 class _CargaState extends State<PantallaDeCarga> {
-  static const _duracion = Duration(seconds: 5);
+  static const _duracion = Duration(seconds: 6);
   bool _lista = false;
 
   @override
   void initState() {
     super.initState();
-    // Los 5 segundos se cuentan desde que se dibuja el primer cuadro.
+    // Los 6 segundos se cuentan desde que se dibuja el primer cuadro.
     WidgetsBinding.instance.addPostFrameCallback((_) => _esperar());
   }
 
   Future<void> _esperar() async {
-    // Siempre dura 5 segundos exactos; la animación se repite en bucle hasta entonces.
+    // Siempre dura 6 segundos exactos (dos vueltas de la animación); la animación se repite en bucle hasta entonces.
     await Future<void>.delayed(_duracion);
     if (mounted) setState(() => _lista = true);
   }
