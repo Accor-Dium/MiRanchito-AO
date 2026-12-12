@@ -64,7 +64,8 @@ class ImagenNegocio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = n.fotoUrl ?? n.logoUrl;
+    final url = n.fotoMiniUrl ?? n.logoUrl;
+    final px = (lado * MediaQuery.devicePixelRatioOf(context)).round();
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
@@ -74,7 +75,9 @@ class ImagenNegocio extends StatelessWidget {
         child: url == null
             ? _vacio()
             : Image.network(url,
-                fit: n.fotoUrl != null ? BoxFit.cover : BoxFit.contain, errorBuilder: (_, _, _) => _vacio()),
+                cacheWidth: px, // se decodifica al tamaño que se ve, no al de la foto
+                fit: n.fotoMiniUrl != null ? BoxFit.cover : BoxFit.contain,
+                errorBuilder: (_, _, _) => _vacio()),
       ),
     );
   }

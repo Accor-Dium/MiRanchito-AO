@@ -25,7 +25,7 @@ class Categoria {
 class Negocio {
   final String id;
   final String nombre;
-  final String? descripcion, telefono, whatsapp, direccion, horario, logoUrl, fotoUrl;
+  final String? descripcion, telefono, whatsapp, direccion, horario, logoUrl, fotoUrl, fotoMiniUrl;
   final double? latitud, longitud;
   final bool servicioDomicilio;
   final Categoria? principal, secundaria;
@@ -40,6 +40,7 @@ class Negocio {
     this.horario,
     this.logoUrl,
     this.fotoUrl,
+    this.fotoMiniUrl,
     this.latitud,
     this.longitud,
     this.servicioDomicilio = false,
@@ -62,6 +63,8 @@ class Negocio {
       horario: j['horario'] as String?,
       logoUrl: urlAbsoluta(chico ?? logo?['url'] as String?),
       fotoUrl: fotos == null || fotos.isEmpty ? null : _imagen(fotos.first),
+      // Para las tarjetas del directorio: la versión chica (500 px), que pesa mucho menos.
+      fotoMiniUrl: fotos == null || fotos.isEmpty ? null : _imagen(fotos.first, formato: 'small'),
       latitud: _num(j['latitud']),
       longitud: _num(j['longitud']),
       servicioDomicilio: j['servicioDomicilio'] == true,
@@ -79,9 +82,10 @@ class Negocio {
 
 DateTime? _fechaDe(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
 
-String? _imagen(dynamic img) {
+/// URL de la imagen en el tamaño pedido de Strapi (small, medium...); si no existe, la original.
+String? _imagen(dynamic img, {String formato = 'medium'}) {
   final m = img as Map?;
-  final chico = ((m?['formats'] as Map?)?['medium'] as Map?)?['url'] as String?;
+  final chico = ((m?['formats'] as Map?)?[formato] as Map?)?['url'] as String?;
   return urlAbsoluta(chico ?? m?['url'] as String?);
 }
 
