@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import '../theme.dart';
 
 /// Cubre la app mientras terminan de cargar las fuentes. La app se construye debajo.
@@ -37,12 +38,13 @@ class _CargaState extends State<PantallaDeCarga> {
     }
   }
 
-  // Muestra assets/logo.png; mientras no exista, no ocupa espacio.
-  Widget _logo() => Image.asset(
-        'assets/logo.png',
-        width: 240,
+  // Animación del logo (assets/carga_ao.json); si no se puede leer, no ocupa espacio.
+  Widget _animacion() => Lottie.asset(
+        'assets/carga_ao.json',
+        width: 260,
+        height: 260,
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        errorBuilder: (_, _, _) => const SizedBox(width: 260, height: 260),
       );
 
   @override
@@ -54,12 +56,10 @@ class _CargaState extends State<PantallaDeCarga> {
               color: AppColors.blanco,
               child: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  _logo(),
-                  const SizedBox(height: 16),
+                  _animacion(),
+                  const SizedBox(height: 8),
                   const Text('Mi Municipio: AO',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                  const SizedBox(height: 20),
-                  const CircularProgressIndicator(color: AppColors.primario),
                   const SizedBox(height: 12),
                   const Text('Cargando…', style: TextStyle(color: AppColors.gris)),
                 ]),
