@@ -77,7 +77,7 @@ class _MapaState extends State<MapaScreen> {
         child: Row(children: [
           const Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('ÁLVARO OBREGÓN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+              Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
               SizedBox(height: 2),
               Text('📍 Mapa', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
             ]),

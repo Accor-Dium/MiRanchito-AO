@@ -65,7 +65,7 @@ class _ListaState<T> extends State<_Lista<T>> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('ÁLVARO OBREGÓN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                const Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
                 const SizedBox(height: 2),
                 Text(widget.titulo, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),

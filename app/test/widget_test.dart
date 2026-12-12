@@ -46,6 +46,25 @@ void main() {
     expect(n.fotoUrl, 'https://ejemplo.test/media.jpg');
   });
 
+  test('La tarjeta usa la foto chica; sin ella, la mediana, y sin formatos, la original', () {
+    Negocio con(Map<String, dynamic> foto) => Negocio.fromJson({
+          ...base,
+          'fotos': [foto],
+        });
+    final todas = con({
+      'url': 'https://ejemplo.test/grande.jpg',
+      'formats': {
+        'small': {'url': 'https://ejemplo.test/chica.jpg'},
+        'medium': {'url': 'https://ejemplo.test/media.jpg'},
+      },
+    });
+    expect(todas.fotoMiniUrl, 'https://ejemplo.test/chica.jpg');
+    expect(todas.fotoUrl, 'https://ejemplo.test/media.jpg');
+    final sinFormatos = con({'url': 'https://ejemplo.test/grande.jpg'});
+    expect(sinFormatos.fotoMiniUrl, 'https://ejemplo.test/grande.jpg');
+    expect(Negocio.fromJson(base).fotoMiniUrl, isNull);
+  });
+
   test('Negocio con coordenadas', () {
     final n = Negocio.fromJson({...base, 'latitud': 19.8, 'longitud': '-101.0'});
     expect(n.tieneUbicacion, isTrue);

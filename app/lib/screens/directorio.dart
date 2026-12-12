@@ -86,7 +86,7 @@ class _DirectorioState extends State<DirectorioScreen> {
         decoration: AppColors.encabezado,
         padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('ÁLVARO OBREGÓN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+          const Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
           const SizedBox(height: 2),
           const Text('📒 Directorio', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
