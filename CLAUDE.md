@@ -26,6 +26,7 @@ Etapa temprana (MVP). Datos de este archivo revisados el 2026-12-03.
 
 Archivos en `app/lib/`:
 - `main.dart`: arranque y navegación (Directorio, Noticias, Avisos, Mapa; `screens/mapa.dart`: pines por categoría y tarjeta con Llamar / Ver ficha; `tieneUbicacion` solo acepta coordenadas dentro de México). `api.dart` guarda las listas en el teléfono (shared_preferences) y las reutiliza (15 min el directorio y el mapa, 2 min eventos y avisos); jalar para actualizar o Reintentar llama `Api.invalidar()`; si la copia ya venció se muestra de inmediato y se renueva en segundo plano (`Api.cambios` avisa a las pantallas si algo cambió); sin conexión se queda con la copia. Las imágenes usan Image.network: con cached_network_image se ponían negras o caían al emoji al volver de una ficha, así que se descartó
+- Responsividad: en `main.dart` el `builder` de MaterialApp limita el contenido a 720 dp de ancho (`anchoMaximo`) y la letra del sistema a 1.3x (`escalaMaxima`); en celulares (lado corto < 600 dp) la app queda vertical y en tabletas gira libre. Los márgenes inferiores de pantallas sin barra de navegación suman `MediaQuery.viewPaddingOf(context).bottom`. `test/responsivo_test.dart` revisa que tarjetas, eventos y avisos no se desborden de 320 a 800 dp con letra normal y grande
 - `config.dart`: `API_BASE` y `urlAbsoluta`
 - `api.dart`: peticiones REST (timeout de 15 s en consultas) y envío de métricas
 - `models.dart`: Categoria, Negocio, Noticia, Aviso (id = `documentId`)

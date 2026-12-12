@@ -51,7 +51,8 @@ class _FichaState extends State<FichaScreen> {
           ]),
         ),
         Expanded(
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          // El margen de abajo suma la barra de gestos del sistema, para que los botones no queden debajo.
+          child: ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewPaddingOf(context).bottom), children: [
             _Resumen(n),
             if ((n.descripcion ?? '').isNotEmpty) ...[
               const SizedBox(height: 12),

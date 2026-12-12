@@ -29,15 +29,19 @@ class _CargaState extends State<PantallaDeCarga> {
   }
 
   // Animación del logo (assets/carga_ao.json); si no se puede leer, no ocupa espacio.
-  Widget _animacion() => Lottie.asset(
+  Widget _animacion() {
+    // Grande en tabletas, más chica en pantallas pequeñas.
+    final lado = (MediaQuery.sizeOf(context).shortestSide * 0.65).clamp(180.0, 340.0);
+    return Lottie.asset(
         'assets/carga_ao.json',
-        width: 260,
-        height: 260,
+        width: lado,
+        height: lado,
         fit: BoxFit.contain,
         repeat: true,
         frameRate: FrameRate.max, // sigue la frecuencia de la pantalla: movimiento más fluido
-        errorBuilder: (_, _, _) => const SizedBox(width: 260, height: 260),
+        errorBuilder: (_, _, _) => SizedBox(width: lado, height: lado),
       );
+  }
 
   @override
   Widget build(BuildContext context) => Stack(children: [
