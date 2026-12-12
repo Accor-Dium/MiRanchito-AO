@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import '../theme.dart';
 
-/// Cubre la app mientras terminan de cargar las fuentes. La app se construye debajo.
+/// Cubre la app 5 segundos con la animación de carga. La app se construye debajo.
 class PantallaDeCarga extends StatefulWidget {
   final Widget child;
   const PantallaDeCarga({super.key, required this.child});
@@ -13,29 +12,20 @@ class PantallaDeCarga extends StatefulWidget {
 }
 
 class _CargaState extends State<PantallaDeCarga> {
-  static const _duracion = Duration(seconds: 3);
+  static const _duracion = Duration(seconds: 5);
   bool _lista = false;
 
   @override
   void initState() {
     super.initState();
-    // Se espera al primer cuadro para que ya se hayan pedido las fuentes.
+    // Los 5 segundos se cuentan desde que se dibuja el primer cuadro.
     WidgetsBinding.instance.addPostFrameCallback((_) => _esperar());
   }
 
   Future<void> _esperar() async {
-    // Dura 3 segundos; solo se alarga si las fuentes aún no terminan de cargar.
-    await Future.wait([Future<void>.delayed(_duracion), _fuentes()]);
+    // Siempre dura 5 segundos exactos; la animación se repite en bucle hasta entonces.
+    await Future<void>.delayed(_duracion);
     if (mounted) setState(() => _lista = true);
-  }
-
-  Future<void> _fuentes() async {
-    try {
-      // Con mala señal no se bloquea la app más de 20 segundos.
-      await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 20));
-    } catch (_) {
-      // Sin la fuente se sigue con la del sistema.
-    }
   }
 
   // Animación del logo (assets/carga_ao.json); si no se puede leer, no ocupa espacio.
@@ -44,6 +34,8 @@ class _CargaState extends State<PantallaDeCarga> {
         width: 260,
         height: 260,
         fit: BoxFit.contain,
+        repeat: true,
+        frameRate: FrameRate.max, // sigue la frecuencia de la pantalla: movimiento más fluido
         errorBuilder: (_, _, _) => const SizedBox(width: 260, height: 260),
       );
 
