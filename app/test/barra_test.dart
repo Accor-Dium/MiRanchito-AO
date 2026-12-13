@@ -63,4 +63,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Directorio'), findsNothing);
   });
+
+  testWidgets('Al cambiar de pestaña se ensancha con animación, no de golpe', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        extendBody: true,
+        body: const SizedBox.expand(),
+        bottomNavigationBar: const _Prueba(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Directorio'), findsOneWidget);
+    expect(find.text('Mapa'), findsNothing);
+
+    await tester.tap(find.text('📍'));
+    await tester.pump(const Duration(milliseconds: 100));
+    // A mitad de la animación la pestaña nueva ya muestra su nombre y la anterior todavía no lo suelta.
+    expect(find.text('Mapa'), findsOneWidget);
+    expect(find.text('Directorio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Mapa'), findsOneWidget);
+    expect(find.text('Directorio'), findsNothing);
+  });
+}
+
+class _Prueba extends StatefulWidget {
+  const _Prueba();
+  @override
+  State<_Prueba> createState() => _PruebaState();
+}
+
+class _PruebaState extends State<_Prueba> {
+  int _i = 0;
+  @override
+  Widget build(BuildContext context) =>
+      BarraFlotante(destinos: _destinos, seleccionado: _i, alElegir: (i) => setState(() => _i = i));
 }
