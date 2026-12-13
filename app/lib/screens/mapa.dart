@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import '../acciones.dart';
 import '../api.dart';
 import '../config.dart';
+import '../encabezado.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -70,20 +71,20 @@ class _MapaState extends State<MapaScreen> {
 
   LatLng _punto(Negocio n) => LatLng(n.latitud!, n.longitud!);
 
-  Widget _encabezado() => Container(
-        width: double.infinity,
-        decoration: AppColors.encabezado,
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 8, 10),
-        child: Row(children: [
-          const Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
-              SizedBox(height: 2),
-              Text('📍 Mapa', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-            ]),
-          ),
-          IconButton(onPressed: _recargar, tooltip: 'Actualizar', icon: const Icon(Icons.refresh)),
-        ]),
+  List<Negocio> _visibles(_Datos d) =>
+      _cat == null ? d.negocios : d.negocios.where((n) => _enCategoria(n, _cat!, d.cats)).toList();
+
+  Widget _encabezado(_Datos? d) => EncabezadoAO(
+        conteo: d == null ? null : '${_visibles(d).length} en el mapa',
+        accion: IconButton(
+          onPressed: _recargar,
+          tooltip: 'Actualizar',
+          iconSize: 20,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: EncabezadoAO.altoMarca, height: EncabezadoAO.altoMarca),
+          icon: const Icon(Icons.refresh),
+        ),
+        filas: [if (d != null) _filtros(d)],
       );
 
   Widget _filtros(_Datos d) {
@@ -95,14 +96,7 @@ class _MapaState extends State<MapaScreen> {
       for (final c in principales)
         FiltroOvalo(c.etiqueta, activo: _cat?.id == c.id, alTocar: () => setState(() { _cat = c; _elegido = null; })),
     ];
-    return SizedBox(
-      height: 52,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        children: [for (final c in chips) Padding(padding: const EdgeInsets.only(right: 8), child: c)],
-      ),
-    );
+    return FilaFiltros(chips);
   }
 
   Marker _pin(Negocio n) {
@@ -165,7 +159,6 @@ class _MapaState extends State<MapaScreen> {
     // El pin elegido se dibuja al final para que quede encima.
     final orden = [...lista.where((n) => n.id != _elegido?.id), ...lista.where((n) => n.id == _elegido?.id)];
     return Column(children: [
-      _filtros(d),
       Expanded(
         child: Stack(children: [
           FlutterMap(
@@ -218,31 +211,31 @@ class _MapaState extends State<MapaScreen> {
     ]);
   }
 
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        _encabezado(),
-        Expanded(
-          child: FutureBuilder<_Datos>(
-            future: _datos,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done && !snap.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snap.hasError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Text('No pudimos cargar el mapa. Revisa tu conexión.', textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: _recargar, child: const Text('Reintentar')),
-                    ]),
-                  ),
-                );
-              }
-              return _contenido(snap.data!);
-            },
-          ),
+  Widget _cuerpo(AsyncSnapshot<_Datos> snap) {
+    if (snap.connectionState != ConnectionState.done && !snap.hasData) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (snap.hasError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('No pudimos cargar el mapa. Revisa tu conexión.', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _recargar, child: const Text('Reintentar')),
+          ]),
         ),
-      ]);
+      );
+    }
+    return _contenido(snap.data!);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<_Datos>(
+        future: _datos,
+        builder: (context, snap) => Column(children: [
+          _encabezado(snap.data),
+          Expanded(child: _cuerpo(snap)),
+        ]),
+      );
 }

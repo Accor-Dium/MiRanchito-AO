@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../encabezado.dart';
 import '../widgets.dart';
 
 class _Datos {
@@ -22,6 +23,7 @@ class _DirectorioState extends State<DirectorioScreen> {
   Categoria? _cat;
   Categoria? _sub;
   bool _domicilio = false;
+  final _busqueda = TextEditingController();
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _DirectorioState extends State<DirectorioScreen> {
   @override
   void dispose() {
     Api.cambios.removeListener(_alCambiar);
+    _busqueda.dispose();
     super.dispose();
   }
 
@@ -70,112 +73,127 @@ class _DirectorioState extends State<DirectorioScreen> {
     return texto.contains(q);
   }
 
-  Widget _fila(List<Widget> chips) => SizedBox(
-        height: 52,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [for (final c in chips) Padding(padding: const EdgeInsets.only(right: 8), child: c)],
-        ),
-      );
-
   Widget _chip(String texto, bool activo, VoidCallback alTocar) =>
       FiltroOvalo(texto, activo: activo, alTocar: alTocar);
 
-  Widget _encabezado() => Container(
-        decoration: AppColors.encabezado,
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 12, 16, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
-          const SizedBox(height: 2),
-          const Text('📒 Directorio', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          TextField(
+  List<Negocio> _lista(_Datos d) => d.negocios.where((n) => _coincide(n, d.cats)).toList();
+
+  bool get _hayFiltros => _q.trim().isNotEmpty || _cat != null || _domicilio;
+
+  void _limpiar() {
+    _busqueda.clear();
+    setState(() {
+      _q = '';
+      _cat = null;
+      _sub = null;
+      _domicilio = false;
+    });
+  }
+
+  Widget _encabezado(_Datos? d) {
+    final principales = d?.cats.where((c) => c.padreId == null).toList() ?? <Categoria>[];
+    final subs = (d == null || _cat == null) ? <Categoria>[] : d.cats.where((c) => c.padreId == _cat!.id).toList();
+    final total = d == null ? null : _lista(d).length;
+    return EncabezadoAO(
+      conteo: total == null ? null : (total == 1 ? '1 negocio' : '$total negocios'),
+      buscador: Row(children: [
+        Expanded(
+          child: TextField(
+            controller: _busqueda,
             onChanged: (v) => setState(() => _q = v),
             decoration: InputDecoration(
               hintText: '🔍 Buscar negocio o categoría',
               filled: true,
               fillColor: AppColors.fondo,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: AppColors.borde),
               ),
             ),
           ),
-        ]),
-      );
-
-  Widget _contenido(_Datos d) {
-    final principales = d.cats.where((c) => c.padreId == null).toList();
-    final subs = _cat == null ? <Categoria>[] : d.cats.where((c) => c.padreId == _cat!.id).toList();
-    final lista = d.negocios.where((n) => _coincide(n, d.cats)).toList();
-    return Column(children: [
-      const SizedBox(height: 8),
-      _fila([
-        _chip('Todos', _cat == null, () => setState(() { _cat = null; _sub = null; })),
-        for (final c in principales)
-          _chip(c.etiqueta, _cat?.id == c.id, () => setState(() { _cat = c; _sub = null; })),
-      ]),
-      _fila([
-        _chip('🛵 A domicilio', _domicilio, () => setState(() => _domicilio = !_domicilio)),
-        if (_cat != null) _chip('Todas', _sub == null, () => setState(() => _sub = null)),
-        for (final s in subs) _chip(s.etiqueta, _sub?.id == s.id, () => setState(() => _sub = s)),
-      ]),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Text('Mostrando ${lista.length} negocios', style: const TextStyle(fontSize: 12, color: AppColors.gris)),
         ),
+        // Solo aparece cuando hay algo que limpiar: búsqueda, categoría o domicilio.
+        if (_hayFiltros)
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                onPressed: _limpiar,
+                tooltip: 'Limpiar filtros',
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 22),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.tag,
+                  foregroundColor: AppColors.tinta,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ),
+      ]),
+      filas: [
+        if (d != null)
+          FilaFiltros([
+            _chip('🛵 Domicilio', _domicilio, () => setState(() => _domicilio = !_domicilio)),
+            _chip('Todos', _cat == null, () => setState(() { _cat = null; _sub = null; })),
+            for (final c in principales)
+              _chip(c.etiqueta, _cat?.id == c.id, () => setState(() { _cat = c; _sub = null; })),
+          ]),
+        // Las subcategorías solo aparecen cuando la categoría elegida las tiene.
+        if (subs.isNotEmpty)
+          FilaFiltros([
+            _chip('Todas', _sub == null, () => setState(() => _sub = null)),
+            for (final s in subs) _chip(s.etiqueta, _sub?.id == s.id, () => setState(() => _sub = s)),
+          ]),
+      ],
+    );
+  }
+
+  Widget _cuerpo(AsyncSnapshot<_Datos> snap) {
+    if (snap.connectionState != ConnectionState.done && !snap.hasData) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (snap.hasError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('No pudimos cargar el directorio. Revisa tu conexión.', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: () => setState(() => _datos = _refrescar()), child: const Text('Reintentar')),
+          ]),
+        ),
+      );
+    }
+    final lista = _lista(snap.data!);
+    if (lista.isEmpty) return const Center(child: Text('No encontramos negocios con esos filtros.'));
+    return RefreshIndicator(
+      onRefresh: () async {
+        setState(() => _datos = _refrescar());
+        try {
+          await _datos;
+        } catch (_) {}
+      },
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        // Abajo se deja el lugar de la barra flotante.
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.paddingOf(context).bottom),
+        itemCount: lista.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (_, i) => NegocioCard(lista[i]),
       ),
-      Expanded(
-        child: lista.isEmpty
-            ? const Center(child: Text('No encontramos negocios con esos filtros.'))
-            : RefreshIndicator(
-                onRefresh: () async {
-                  setState(() => _datos = _refrescar());
-                  try {
-                    await _datos;
-                  } catch (_) {}
-                },
-                child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                // Abajo se deja el lugar de la barra flotante.
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(context).bottom),
-                itemCount: lista.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => NegocioCard(lista[i]),
-              )),
-      ),
-    ]);
+    );
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        _encabezado(),
-        Expanded(
-          child: FutureBuilder<_Datos>(
-            future: _datos,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done && !snap.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snap.hasError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Text('No pudimos cargar el directorio. Revisa tu conexión.', textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: () => setState(() => _datos = _refrescar()), child: const Text('Reintentar')),
-                    ]),
-                  ),
-                );
-              }
-              return _contenido(snap.data!);
-            },
-          ),
-        ),
-      ]);
+  Widget build(BuildContext context) => FutureBuilder<_Datos>(
+        future: _datos,
+        builder: (context, snap) => Column(children: [
+          _encabezado(snap.data),
+          Expanded(child: _cuerpo(snap)),
+        ]),
+      );
 }

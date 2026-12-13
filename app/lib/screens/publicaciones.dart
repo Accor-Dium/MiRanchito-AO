@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api.dart';
 import '../models.dart';
-import '../theme.dart';
+import '../encabezado.dart';
 import '../widgets.dart';
 import 'muro.dart';
 
@@ -12,13 +12,11 @@ class _Filtro<T> {
 }
 
 class _Lista<T> extends StatefulWidget {
-  final String titulo;
   final Future<List<T>> Function() cargar;
   final List<_Filtro<T>> filtros;
   final Widget Function(T) tarjeta;
   const _Lista(
-      {required this.titulo,
-      required this.cargar,
+      {required this.cargar,
       required this.filtros,
       required this.tarjeta});
 
@@ -57,37 +55,12 @@ class _ListaState<T> extends State<_Lista<T>> {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-        Container(
-          width: double.infinity,
-          decoration: AppColors.encabezado,
-          padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 12, 0, 14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('MI MUNICIPIO: AO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                const SizedBox(height: 2),
-                Text(widget.titulo, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-              ]),
-            ),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  for (var i = 0; i < widget.filtros.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FiltroOvalo(widget.filtros[i].etiqueta,
-                          activo: _sel == i, alTocar: () => setState(() => _sel = i)),
-                    ),
-                ],
-              ),
-            ),
+        EncabezadoAO(filas: [
+          FilaFiltros([
+            for (var i = 0; i < widget.filtros.length; i++)
+              FiltroOvalo(widget.filtros[i].etiqueta, activo: _sel == i, alTocar: () => setState(() => _sel = i)),
           ]),
-        ),
+        ]),
         Expanded(
           child: FutureBuilder<List<T>>(
             future: _f,
@@ -116,7 +89,7 @@ class _ListaState<T> extends State<_Lista<T>> {
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
                         // Abajo se deja el lugar de la barra flotante.
-                        padding: EdgeInsets.fromLTRB(0, 8, 0, 8 + MediaQuery.paddingOf(context).bottom),
+                        padding: EdgeInsets.fromLTRB(0, 12, 0, 8 + MediaQuery.paddingOf(context).bottom),
                         itemCount: lista.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => widget.tarjeta(lista[i]),
@@ -133,7 +106,6 @@ class NoticiasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Lista<Noticia>(
-        titulo: '🎉 Eventos',
         cargar: Api.noticias,
         filtros: [
           _Filtro<Noticia>('🏛️ Del Ayuntamiento', (n) => n.tipo == 'oficial'),
@@ -148,7 +120,6 @@ class AvisosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Lista<Aviso>(
-        titulo: '🔔 Avisos',
         cargar: Api.avisos,
         filtros: [
           _Filtro<Aviso>('Todos', (_) => true),
