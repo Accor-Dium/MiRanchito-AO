@@ -141,7 +141,8 @@ class _DirectorioState extends State<DirectorioScreen> {
                 },
                 child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                // Abajo se deja el lugar de la barra flotante.
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.paddingOf(context).bottom),
                 itemCount: lista.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (_, i) => NegocioCard(lista[i]),

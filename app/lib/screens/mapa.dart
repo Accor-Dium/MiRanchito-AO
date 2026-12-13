@@ -187,9 +187,13 @@ class _MapaState extends State<MapaScreen> {
                 userAgentPackageName: userAgentMapa,
               ),
               MarkerLayer(markers: orden.map(_pin).toList()),
-              const RichAttributionWidget(
-                alignment: AttributionAlignment.bottomLeft,
-                attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+              // La barra flotante queda encima del mapa: la atribución y la tarjeta se suben para no taparse.
+              Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                child: const RichAttributionWidget(
+                  alignment: AttributionAlignment.bottomLeft,
+                  attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                ),
               ),
             ],
           ),
@@ -201,7 +205,14 @@ class _MapaState extends State<MapaScreen> {
                 child: Padding(padding: EdgeInsets.all(12), child: Text('Aún no hay negocios con ubicación.')),
               ),
             ),
-          if (_elegido != null) Align(alignment: Alignment.bottomCenter, child: _tarjeta(_elegido!)),
+          if (_elegido != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                child: _tarjeta(_elegido!),
+              ),
+            ),
         ]),
       ),
     ]);
