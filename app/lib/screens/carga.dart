@@ -32,7 +32,12 @@ class _CargaState extends State<PantallaDeCarga> {
   Widget _animacion() {
     // Grande en tabletas, más chica en pantallas pequeñas.
     final lado = (MediaQuery.sizeOf(context).shortestSide * 0.65).clamp(180.0, 340.0);
-    return Lottie.asset(
+    // El dibujo ocupa solo el tercio central del cuadro de 512 px (el resto es transparente). Align con
+    // heightFactor recorta ese espacio vacío del diseño sin cortar nada de lo que se pinta, y así el texto queda pegado.
+    return Align(
+      widthFactor: 1,
+      heightFactor: 0.55,
+      child: Lottie.asset(
         'assets/carga_ao.json',
         width: lado,
         height: lado,
@@ -40,7 +45,8 @@ class _CargaState extends State<PantallaDeCarga> {
         repeat: true,
         frameRate: FrameRate.max, // sigue la frecuencia de la pantalla: movimiento más fluido
         errorBuilder: (_, _, _) => SizedBox(width: lado, height: lado),
-      );
+      ),
+    );
   }
 
   @override
@@ -53,11 +59,11 @@ class _CargaState extends State<PantallaDeCarga> {
               child: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   _animacion(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   const Text('Mi Municipio: AO',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                  const SizedBox(height: 12),
-                  const Text('Cargando…', style: TextStyle(color: AppColors.gris)),
+                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                  const SizedBox(height: 6),
+                  const Text('Cargando…', style: TextStyle(fontSize: 16, color: AppColors.gris)),
                 ]),
               ),
             ),
