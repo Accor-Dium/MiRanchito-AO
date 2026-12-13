@@ -115,7 +115,8 @@ class _ListaState<T> extends State<_Lista<T>> {
                       ])
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        // Abajo se deja el lugar de la barra flotante.
+                        padding: EdgeInsets.fromLTRB(0, 8, 0, 8 + MediaQuery.paddingOf(context).bottom),
                         itemCount: lista.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => widget.tarjeta(lista[i]),

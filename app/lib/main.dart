@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'actualizacion.dart';
+import 'barra_flotante.dart';
 import 'screens/carga.dart';
 import 'screens/directorio.dart';
 import 'screens/mapa.dart';
@@ -71,23 +72,25 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        // El contenido llega hasta abajo y la barra flota encima; cada pantalla deja su espacio con MediaQuery.padding.bottom.
+        extendBody: true,
         body: IndexedStack(index: _i, children: [
           const DirectorioScreen(),
           const NoticiasScreen(),
           const AvisosScreen(),
           _mapaVisitado ? const MapaScreen() : const SizedBox.shrink(),
         ]),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _i,
-          onDestinationSelected: (i) => setState(() {
+        bottomNavigationBar: BarraFlotante(
+          seleccionado: _i,
+          alElegir: (i) => setState(() {
             _i = i;
             if (i == 3) _mapaVisitado = true;
           }),
-          destinations: const [
-            NavigationDestination(icon: Text('📒', style: TextStyle(fontSize: 22)), label: 'Directorio'),
-            NavigationDestination(icon: Text('🎉', style: TextStyle(fontSize: 22)), label: 'Eventos'),
-            NavigationDestination(icon: Text('🔔', style: TextStyle(fontSize: 22)), label: 'Avisos'),
-            NavigationDestination(icon: Text('📍', style: TextStyle(fontSize: 22)), label: 'Mapa'),
+          destinos: const [
+            DestinoBarra('📒', 'Directorio'),
+            DestinoBarra('🎉', 'Eventos'),
+            DestinoBarra('🔔', 'Avisos'),
+            DestinoBarra('📍', 'Mapa'),
           ],
         ),
       );
