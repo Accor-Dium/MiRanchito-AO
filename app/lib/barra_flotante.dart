@@ -71,9 +71,11 @@ class _Pestana extends StatelessWidget {
         button: true,
         selected: activa,
         label: destino.nombre,
+        onTap: alTocar,
         child: ExcludeSemantics(
-          child: InkWell(
-            customBorder: const StadiumBorder(),
+          // Sin InkWell: su resplandor oscuro cubría toda la franja de la pestaña y no seguía la animación de la cápsula.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: alTocar,
             child: Center(
               child: AnimatedContainer(
