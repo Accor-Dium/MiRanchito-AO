@@ -35,7 +35,7 @@ class EncabezadoAO extends StatelessWidget {
               child: Row(children: [
                 const Text(
                   'MI MUNICIPIO: AO',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: AppColors.primario),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.primario),
                 ),
                 const Spacer(),
                 if (conteo != null) Text(conteo!, style: const TextStyle(fontSize: 12, color: AppColors.gris)),
